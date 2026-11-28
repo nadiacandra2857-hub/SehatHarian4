@@ -20,6 +20,9 @@ import {
 } from '../../services/api';
 
 const PRESET_ICONS = [
+  { label: 'Dalam Rumah (Latihan)', path: '/assets/Workout/DalamRumah.jpg' },
+  { label: 'Luar Rumah (Jogging)', path: '/assets/Workout/LuarRumah.jpg' },
+  { label: 'Khusus Lansia (Sendi)', path: '/assets/Workout/lansia.jpg' },
   { label: 'Work 1 (Beban/Dumbbell)', path: '/assets/dashboard/work1.png' },
   { label: 'Work 2 (Kardio/Pelari)', path: '/assets/dashboard/work2.png' },
   { label: 'Work 3 (Lansia/Sendi)', path: '/assets/dashboard/work3.png' },

@@ -15,7 +15,7 @@ const AppLayout = () => {
         <Navbar />
 
         {/* Dynamic Page Views */}
-        <main className="flex-1 px-6 pb-12 pt-2 max-w-7xl w-full mx-auto">
+        <main className="flex-1 px-6 pb-12 pt-6 sm:pt-8 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
       </div>

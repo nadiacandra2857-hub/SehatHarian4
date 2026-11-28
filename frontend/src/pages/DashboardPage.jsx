@@ -26,7 +26,14 @@ import {
 import confetti from 'canvas-confetti';
 import { useAuth } from '../context/AuthContext';
 import { useHealthData } from '../context/HealthDataContext';
-import { RECIPES_DATA, WORKOUT_CATEGORIES_DATA, fetchRecipes, fetchWorkoutCategories } from '../services/api';
+import { 
+  RECIPES_DATA, 
+  WORKOUT_CATEGORIES_DATA, 
+  fetchRecipes, 
+  fetchWorkoutCategories,
+  getBannerInfo,
+  getCategoryBannerImage
+} from '../services/api';
 import LiquidBanner from '../components/common/LiquidBanner';
 import RecipeDetailModal from '../components/common/RecipeDetailModal';
 
@@ -225,86 +232,111 @@ const DashboardPage = () => {
       {/* 3. Section "Rata-rata Setiap Hari" (4 Cards + Detailed Description) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white dark:bg-navy-900 rounded-[36px] p-6 sm:p-10 shadow-sm border border-slate-200/70 dark:border-navy-800">
         
-        {/* Left 4 Cards (2x2 Grid) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Left 4 Cards (2x2 Grid using Rata1, Rata2, Rata3, Rata4 assets) */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
           
-          {/* Card 1: Jadwal Tidur */}
+          {/* Card 1: Jadwal Tidur (Asset: Rata1.png) */}
           <div 
             onClick={() => navigate('/jadwal-tidur')}
-            className="cursor-pointer group relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-[#1a3a60] to-[#0f243e] text-white shadow-md hover:shadow-xl hover:scale-[1.02] transition-all"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#12243e] flex flex-col justify-between border border-white/5"
           >
-            <div className="flex items-start justify-between">
+            {/* Background Illustration Asset */}
+            <img 
+              src="/assets/dashboard/Rata1.png" 
+              alt="Jadwal Tidur" 
+              className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+            />
+            {/* Content Container (Right Side) */}
+            <div className="relative z-10 h-full flex flex-col justify-between pl-[40%] sm:pl-[44%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
               <div>
-                <p className="text-xs font-semibold text-slate-300">Jadwal Tidur</p>
-                <div className="font-gliker text-3xl font-black mt-1">
+                <p className="text-xs sm:text-sm font-bold text-white/95 drop-shadow-sm">Jadwal Tidur</p>
+                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-1 leading-none tracking-tight drop-shadow-md">
                   80%
                 </div>
-                <p className="text-[11px] text-slate-300 mt-0.5">Bangun Tepat Waktu</p>
-                <p className="text-[10px] text-lime-400 mt-2 font-medium">Acuan: tidur ≥ 5 jam (ideal 7-9 jam)</p>
+                <p className="text-[11px] sm:text-xs font-medium text-slate-200 mt-1.5 drop-shadow-sm">Bangun Tepat Waktu</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Clock className="w-6 h-6 text-lime-400" />
-              </div>
+              <p className="text-[10px] sm:text-xs font-semibold text-[#a3e635] mt-3 drop-shadow-sm">
+                Acuan: tidur ≥ 5 jam (ideal 7-9 jam)
+              </p>
             </div>
           </div>
 
-          {/* Card 2: Menu Sehat */}
+          {/* Card 2: Menu Sehat (Asset: Rata2.png) */}
           <div 
             onClick={() => navigate('/resep-sehat')}
-            className="cursor-pointer group relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-[#22c55e] to-[#15803d] text-white shadow-md hover:shadow-xl hover:scale-[1.02] transition-all"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#1cb356] flex flex-col justify-between border border-white/5"
           >
-            <div className="flex items-start justify-between">
+            {/* Background Illustration Asset */}
+            <img 
+              src="/assets/dashboard/Rata2.png" 
+              alt="Menu Sehat" 
+              className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+            />
+            {/* Content Container (Right Side) */}
+            <div className="relative z-10 h-full flex flex-col justify-between pl-[42%] sm:pl-[46%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
               <div>
-                <p className="text-xs font-semibold text-emerald-100">Menu Sehat</p>
-                <div className="font-gliker text-3xl font-black mt-1">
+                <p className="text-xs sm:text-sm font-bold text-white/95 drop-shadow-sm">Menu Sehat</p>
+                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-1 leading-none tracking-tight drop-shadow-md">
                   1226
                 </div>
-                <p className="text-[11px] text-emerald-100 mt-0.5">KKAL Dalam Sehari</p>
-                <p className="text-[10px] text-emerald-200 mt-2 font-medium">Acuan: ~2.000 kkal / hari</p>
+                <p className="text-[11px] sm:text-xs font-medium text-white/90 mt-1.5 drop-shadow-sm">KKAL Dalam Sehari</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Utensils className="w-6 h-6 text-white" />
-              </div>
+              <p className="text-[10px] sm:text-xs font-semibold text-emerald-100 mt-3 drop-shadow-sm">
+                Acuan: ~2.000 kkal / hari
+              </p>
             </div>
           </div>
 
-          {/* Card 3: Kadar Air */}
+          {/* Card 3: Kadar Air (Asset: Rata3.png) */}
           <div 
             onClick={() => navigate('/target-minum')}
-            className="cursor-pointer group relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-[#0284c7] to-[#0369a1] text-white shadow-md hover:shadow-xl hover:scale-[1.02] transition-all"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#0284c7] flex flex-col justify-between border border-white/5"
           >
-            <div className="flex items-start justify-between">
+            {/* Background Illustration Asset */}
+            <img 
+              src="/assets/dashboard/Rata3.png" 
+              alt="Kadar Air" 
+              className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+            />
+            {/* Content Container (Right Side) */}
+            <div className="relative z-10 h-full flex flex-col justify-between pl-[40%] sm:pl-[44%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
               <div>
-                <p className="text-xs font-semibold text-sky-100">Kadar Air</p>
-                <div className="font-gliker text-3xl font-black mt-1">
-                  {waterData.consumedMl} <span className="text-lg">ML</span>
+                <p className="text-xs sm:text-sm font-bold text-white/95 drop-shadow-sm">Kadar Air</p>
+                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-1 leading-none tracking-tight drop-shadow-md flex items-baseline gap-1.5">
+                  <span>{waterData?.consumedMl || 1200}</span>
+                  <span className="text-xl sm:text-2xl font-extrabold tracking-normal">ML</span>
                 </div>
-                <p className="text-[11px] text-sky-100 mt-0.5">Dalam Sehari</p>
-                <p className="text-[10px] text-sky-200 mt-2 font-medium">Targetmu: {waterData.targetMl} ML</p>
+                <p className="text-[11px] sm:text-xs font-medium text-sky-100 mt-1.5 drop-shadow-sm">Dalam Sehari</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Droplet className="w-6 h-6 text-white" />
-              </div>
+              <p className="text-[10px] sm:text-xs font-semibold text-sky-100 mt-3 drop-shadow-sm">
+                Targetmu: {waterData?.targetMl || 2000} ML
+              </p>
             </div>
           </div>
 
-          {/* Card 4: Workout */}
+          {/* Card 4: Workout (Asset: Rata4.png) */}
           <div 
             onClick={() => navigate('/workout')}
-            className="cursor-pointer group relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-[#0d9488] to-[#0f766e] text-white shadow-md hover:shadow-xl hover:scale-[1.02] transition-all"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#7ea3e8] flex flex-col justify-between border border-white/5"
           >
-            <div className="flex items-start justify-between">
+            {/* Background Illustration Asset */}
+            <img 
+              src="/assets/dashboard/Rata4.png" 
+              alt="Workout" 
+              className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+            />
+            {/* Content Container (Right Side) */}
+            <div className="relative z-10 h-full flex flex-col justify-between pl-[46%] sm:pl-[50%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
               <div>
-                <p className="text-xs font-semibold text-teal-100">Workout</p>
-                <div className="font-gliker text-3xl font-black mt-1">
-                  {workoutStats.weeklySessions}X
+                <p className="text-xs sm:text-sm font-bold text-slate-900 drop-shadow-xs">Workout</p>
+                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-slate-950 mt-1 leading-none tracking-tight">
+                  {workoutStats?.weeklySessions || 5}X
                 </div>
-                <p className="text-[11px] text-teal-100 mt-0.5">Dalam Seminggu</p>
-                <p className="text-[10px] text-teal-200 mt-2 font-medium">Acuan WHO: ≥150 mnt/mgg (~5 sesi)</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-slate-800 mt-1.5">Dalam Seminggu</p>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Dumbbell className="w-6 h-6 text-white" />
-              </div>
+              <p className="text-[10px] sm:text-xs font-bold text-slate-900 mt-3">
+                Acuan WHO: ≥150 mnt/mgg (~5 sesi)
+              </p>
             </div>
           </div>
 
@@ -339,35 +371,49 @@ const DashboardPage = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-          {categories.map((cat, idx) => {
+          {categories.map((cat) => {
             const catId = cat.slug || cat.id;
-            const accentColors = ['text-red-600', 'text-blue-700', 'text-purple-700', 'text-emerald-700', 'text-amber-700'];
-            const accentColor = accentColors[idx % accentColors.length];
+            const bannerInfo = getBannerInfo(cat);
+            const bannerImage = getCategoryBannerImage(cat);
 
             return (
               <div
                 key={catId}
                 onClick={() => navigate('/workout', { state: { category: catId } })}
-                className="group relative cursor-pointer overflow-hidden rounded-3xl bg-lime-400 text-slate-950 p-6 flex flex-col justify-between min-h-[160px] shadow-lg hover:scale-105 transition-all"
+                className="group relative cursor-pointer overflow-hidden rounded-[28px] sm:rounded-[32px] bg-[#bef264] text-slate-950 p-6 min-h-[155px] flex items-center justify-between shadow-lg hover:scale-105 transition-all duration-300"
               >
-                <div>
-                  <span className="font-gliker text-2xl font-black uppercase tracking-tight block">
-                    WORKOUT
-                  </span>
-                  <span className={`text-sm font-bold ${accentColor} uppercase block`}>
-                    {cat.name}
-                  </span>
+                <div className="relative z-10 select-none flex flex-col justify-center max-w-[55%]">
                   {!cat.isDefault && (
-                    <span className="inline-block text-[9px] font-extrabold uppercase bg-slate-950 text-white px-2 py-0.5 rounded-full mt-1">
+                    <span className="inline-block text-[9px] font-extrabold uppercase bg-slate-950 text-white px-2 py-0.5 rounded-full mb-1 w-fit">
                       Kategori Baru
                     </span>
                   )}
+                  <div className="font-gliker font-black leading-[1.08] tracking-tight text-slate-950">
+                    <span className="text-xl sm:text-2xl lg:text-[28px] block">
+                      {bannerInfo.top}
+                    </span>
+                    <span className="text-xl sm:text-2xl lg:text-[28px] text-[#ea580c] block drop-shadow-sm">
+                      {bannerInfo.highlight}
+                    </span>
+                    {bannerInfo.bottom && (
+                      <span className="text-xl sm:text-2xl lg:text-[28px] block">
+                        {bannerInfo.bottom}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex justify-end">
+
+                <div className="absolute right-0 top-0 bottom-0 w-[55%] sm:w-[50%] overflow-hidden pointer-events-none">
                   <img 
-                    src={cat.image || '/assets/dashboard/work1.png'} 
+                    src={bannerImage} 
                     alt={cat.name} 
-                    className="w-16 h-16 object-contain group-hover:scale-110 transition-transform" 
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" 
+                  />
+                  <div 
+                    className="absolute inset-0"
+                    style={{
+                      background: 'linear-gradient(to right, #bef264 0%, rgba(190, 242, 100, 0.8) 25%, rgba(190, 242, 100, 0.15) 65%, transparent 100%)'
+                    }}
                   />
                 </div>
               </div>

@@ -607,6 +607,30 @@ export const WORKOUTS_DATA = [
     video: '/assets/Workout/DatasetAktivitas/DalamRumah/Sumo_Squad.mp4',
     thumbnail: '/assets/dashboard/work3.png',
     ageGroup: 'lansia',
+  },
+  {
+    id: 'w_ls_5',
+    name: 'Memutar Pergelangan & Lengan',
+    category: 'khusus_lansia',
+    categoryLabel: 'Khusus Lansia',
+    duration: 45,
+    formattedDuration: '00:45',
+    targetMuscle: 'Fleksibilitas & Sirkulasi Darah',
+    video: '/assets/Workout/DatasetAktivitas/DalamRumah/Jumping_Jacks.mp4',
+    thumbnail: '/assets/dashboard/work3.png',
+    ageGroup: 'lansia',
+  },
+  {
+    id: 'w_ls_6',
+    name: 'Latihan Keseimbangan & Postur',
+    category: 'khusus_lansia',
+    categoryLabel: 'Khusus Lansia',
+    duration: 45,
+    formattedDuration: '00:45',
+    targetMuscle: 'Keseimbangan Tubuh Lansia',
+    video: '/assets/Workout/DatasetAktivitas/LuarRumah/Jogging.mp4',
+    thumbnail: '/assets/dashboard/work3.png',
+    ageGroup: 'lansia',
   }
 ];
 
@@ -624,7 +648,7 @@ export const WORKOUT_CATEGORIES_DATA = [
     name: 'Didalam Rumah',
     cardTitle: 'WORKOUT Didalam RUMAH',
     description: 'Latihan Kardio & Beban',
-    image: '/assets/dashboard/work1.png',
+    image: '/assets/Workout/DalamRumah.jpg',
     isDefault: true,
   },
   {
@@ -633,7 +657,7 @@ export const WORKOUT_CATEGORIES_DATA = [
     name: 'Diluar Rumah',
     cardTitle: 'WORKOUT Diluar RUMAH',
     description: 'Latihan Kardio & Paru-paru',
-    image: '/assets/dashboard/work2.png',
+    image: '/assets/Workout/LuarRumah.jpg',
     isDefault: true,
   },
   {
@@ -642,16 +666,71 @@ export const WORKOUT_CATEGORIES_DATA = [
     name: 'Khusus Lansia',
     cardTitle: 'WORKOUT Khusus LANSIA',
     description: 'Gerakan Sendi Lembut',
-    image: '/assets/dashboard/work3.png',
+    image: '/assets/Workout/lansia.jpg',
     isDefault: true,
   },
 ];
+
+// Helper to format 3-line typography for workout banner cards
+export const getBannerInfo = (cat) => {
+  const catId = cat?.slug || cat?.id || '';
+  const name = cat?.name || '';
+  if (catId === 'didalam_rumah' || name.toLowerCase().includes('didalam') || name.toLowerCase().includes('dalam')) {
+    return { top: 'WORKOUT', highlight: 'Didalam', bottom: 'RUMAH' };
+  }
+  if (catId === 'diluar_rumah' || name.toLowerCase().includes('diluar') || name.toLowerCase().includes('luar')) {
+    return { top: 'WORKOUT', highlight: 'Diluar', bottom: 'RUMAH' };
+  }
+  if (catId === 'khusus_lansia' || name.toLowerCase().includes('lansia')) {
+    return { top: 'WORKOUT', highlight: 'Khusus', bottom: 'LANSIA' };
+  }
+  
+  const parts = name.trim().split(' ');
+  if (parts.length >= 2) {
+    return { top: 'WORKOUT', highlight: parts[0], bottom: parts.slice(1).join(' ').toUpperCase() };
+  }
+  return { top: 'WORKOUT', highlight: name, bottom: '' };
+};
+
+// Helper to resolve the correct photo for workout banner cards
+export const getCategoryBannerImage = (cat) => {
+  const catId = cat?.slug || cat?.id || '';
+  const name = cat?.name || '';
+  if (catId === 'didalam_rumah' || name.toLowerCase().includes('didalam') || name.toLowerCase().includes('dalam')) {
+    return '/assets/Workout/DalamRumah.jpg';
+  }
+  if (catId === 'diluar_rumah' || name.toLowerCase().includes('diluar') || name.toLowerCase().includes('luar')) {
+    return '/assets/Workout/LuarRumah.jpg';
+  }
+  if (catId === 'khusus_lansia' || name.toLowerCase().includes('lansia')) {
+    return '/assets/Workout/lansia.jpg';
+  }
+  return cat?.image || '/assets/Workout/DalamRumah.jpg';
+};
 
 // Helper functions for persistent local storage & API synchronization
 export const getStoredRecipes = () => {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.RECIPES);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Merge with RECIPES_DATA to ensure all 8 recipes from dataset are always present
+        const existingIds = new Set(parsed.map(p => p.id));
+        const merged = [...parsed];
+        let hasNew = false;
+        for (const def of RECIPES_DATA) {
+          if (!existingIds.has(def.id)) {
+            merged.push(def);
+            hasNew = true;
+          }
+        }
+        if (hasNew) {
+          localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(merged));
+        }
+        return merged;
+      }
+    }
   } catch (e) {
     console.error('Error reading recipes from localStorage:', e);
   }
@@ -662,7 +741,25 @@ export const getStoredRecipes = () => {
 export const getStoredWorkouts = () => {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.WORKOUTS);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Merge with WORKOUTS_DATA to ensure all 20 movements from dataset are present
+        const existingIds = new Set(parsed.map(p => p.id));
+        const merged = [...parsed];
+        let hasNew = false;
+        for (const def of WORKOUTS_DATA) {
+          if (!existingIds.has(def.id)) {
+            merged.push(def);
+            hasNew = true;
+          }
+        }
+        if (hasNew) {
+          localStorage.setItem(STORAGE_KEYS.WORKOUTS, JSON.stringify(merged));
+        }
+        return merged;
+      }
+    }
   } catch (e) {
     console.error('Error reading workouts from localStorage:', e);
   }
@@ -673,7 +770,21 @@ export const getStoredWorkouts = () => {
 export const getStoredWorkoutCategories = () => {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.WORKOUT_CATEGORIES);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Ensure default categories use updated images
+        const updated = parsed.map(cat => {
+          const defaultMatch = WORKOUT_CATEGORIES_DATA.find(d => d.id === cat.id || d.slug === cat.slug);
+          if (defaultMatch) {
+            return { ...cat, image: defaultMatch.image };
+          }
+          return cat;
+        });
+        localStorage.setItem(STORAGE_KEYS.WORKOUT_CATEGORIES, JSON.stringify(updated));
+        return updated;
+      }
+    }
   } catch (e) {
     console.error('Error reading categories from localStorage:', e);
   }
@@ -713,8 +824,16 @@ export const fetchRecipes = async () => {
         ingredients: r.ingredientsText ? r.ingredientsText.split('\n').filter(Boolean) : [],
         instructions: r.instructionsText ? r.instructionsText.split('\n').filter(Boolean) : [],
       }));
-      localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(mapped));
-      return mapped;
+      // Merge with default RECIPES_DATA so all 8 master recipes are always preserved
+      const existingIds = new Set(mapped.map(m => m.id));
+      const merged = [...mapped];
+      for (const def of RECIPES_DATA) {
+        if (!existingIds.has(def.id)) {
+          merged.push(def);
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(merged));
+      return merged;
     }
   } catch (err) {}
   return getStoredRecipes();
@@ -838,8 +957,16 @@ export const fetchWorkouts = async (category) => {
         thumbnail: w.thumbnailUrl,
         ageGroup: w.ageGroup,
       }));
-      localStorage.setItem(STORAGE_KEYS.WORKOUTS, JSON.stringify(mapped));
-      return category ? mapped.filter(w => w.category === category) : mapped;
+      // Merge with default WORKOUTS_DATA so all 20 movements from user dataset are never omitted
+      const existingIds = new Set(mapped.map(m => m.id));
+      const merged = [...mapped];
+      for (const def of WORKOUTS_DATA) {
+        if (!existingIds.has(def.id)) {
+          merged.push(def);
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.WORKOUTS, JSON.stringify(merged));
+      return category ? merged.filter(w => w.category === category) : merged;
     }
   } catch (err) {}
 

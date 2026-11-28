@@ -8,8 +8,6 @@ import {
   Bell, 
   Clock, 
   Check, 
-  Tag, 
-  Sliders, 
   Volume2, 
   ChevronRight, 
   Info,
@@ -22,7 +20,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useHealthData } from '../context/HealthDataContext';
 import { useNotification } from '../context/NotificationContext';
-import { fetchRecipes, RECIPES_DATA } from '../services/api';
+import { fetchRecipes, getStoredRecipes, RECIPES_DATA } from '../services/api';
 import RecipeDetailModal from '../components/common/RecipeDetailModal';
 
 const ResepSehatPage = () => {
@@ -33,22 +31,15 @@ const ResepSehatPage = () => {
     isFavoriteRecipe,
     mealReminders,
     saveMealReminders,
-    calorieProfile,
-    updateCalorieProfile,
     calorieCalculations
   } = useHealthData();
   const { addNotification, playSoundChime } = useNotification();
 
-  const [recipes, setRecipes] = useState(RECIPES_DATA);
+  const [recipes, setRecipes] = useState(() => getStoredRecipes());
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   
   // Filter states
-  const [activeFilter, setActiveFilter] = useState('semua'); // 'semua' | 'favorit' | 'rekomendasi' | 'dewasa' | 'lansia'
-  const [costFilter, setCostFilter] = useState('semua'); // 'semua' | 'hemat' | 'sedang' | 'premium'
-
-  // Calorie Profile Customization Modal / Toggle
-  const [showCalorieModal, setShowCalorieModal] = useState(false);
-  const [tempProfile, setTempProfile] = useState(calorieProfile);
+  const [activeFilter, setActiveFilter] = useState('semua'); // 'semua' | 'favorit' | 'rekomendasi'
 
   // Meal Reminders State for editing
   const [remindersState, setRemindersState] = useState(mealReminders);
@@ -60,11 +51,6 @@ const ResepSehatPage = () => {
       }
     });
   }, []);
-
-  // Update tempProfile when context profile changes
-  useEffect(() => {
-    setTempProfile(calorieProfile);
-  }, [calorieProfile]);
 
   useEffect(() => {
     setRemindersState(mealReminders);
@@ -92,26 +78,8 @@ const ResepSehatPage = () => {
     });
   };
 
-  // Handle saving calorie profile
-  const handleSaveCalorieProfile = (e) => {
-    e.preventDefault();
-    updateCalorieProfile(tempProfile);
-    setShowCalorieModal(false);
-    addNotification({
-      type: 'success',
-      title: 'Target Kalori Diperbarui',
-      message: `Target kebutuhan kalori harianmu telah dihitung ulang berdasarkan data fisik terbaru.`
-    });
-  };
-
   // Filter logic
   const filteredRecipes = recipes.filter((recipe) => {
-    // 1. Cost filter
-    if (costFilter !== 'semua' && recipe.costCategory !== costFilter) {
-      return false;
-    }
-
-    // 2. Main category filter
     if (activeFilter === 'semua') return true;
     if (activeFilter === 'favorit') {
       return isFavoriteRecipe(recipe.id);
@@ -121,22 +89,8 @@ const ResepSehatPage = () => {
       const matchAct = currentUser?.activityGroup === recipe.activityGroup;
       return matchAge && matchAct;
     }
-    if (activeFilter === 'dewasa') return recipe.ageGroup === 'dewasa';
-    if (activeFilter === 'lansia') return recipe.ageGroup === 'lansia';
     return true;
   });
-
-  const getCostBadgeClass = (category) => {
-    switch (category) {
-      case 'hemat':
-        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700';
-      case 'premium':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border-purple-300 dark:border-purple-700';
-      case 'sedang':
-      default:
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-700';
-    }
-  };
 
   return (
     <div className="space-y-8 select-none">
@@ -162,7 +116,7 @@ const ResepSehatPage = () => {
                 <Flame className="w-5 h-5 text-yellow-300" />
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-amber-100">
-                Kebutuhan Kalori Harian (TDEE)
+                kalori harian
               </span>
             </div>
 
@@ -173,23 +127,6 @@ const ResepSehatPage = () => {
               <span className="text-xl sm:text-2xl font-bold text-amber-100 font-sans">
                 kkal / hari
               </span>
-            </div>
-
-            <p className="text-xs text-amber-100/90 leading-relaxed">
-              Dihitung berdasarkan rumus <strong>Mifflin-St Jeor</strong>: {calorieProfile.gender === 'wanita' ? 'Wanita' : 'Pria'}, usia {calorieProfile.age} th, BB {calorieProfile.weight} kg, TB {calorieProfile.height} cm, dan aktivitas {calorieProfile.activityLevel}.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto">
-            <button
-              onClick={() => setShowCalorieModal(true)}
-              className="px-6 py-3 rounded-full text-xs font-bold bg-white text-amber-900 hover:bg-amber-50 shadow-md transition-all flex items-center justify-center gap-2 active:scale-95 whitespace-nowrap"
-            >
-              <Sliders className="w-4 h-4 text-amber-700" />
-              <span>Sesuaikan Profil Fisik</span>
-            </button>
-            <div className="text-[11px] text-amber-100/80 text-center lg:text-right">
-              Basal Metabolic Rate: <strong>{calorieCalculations.bmr} kkal</strong>
             </div>
           </div>
 
@@ -241,10 +178,6 @@ const ResepSehatPage = () => {
               Atur jam makan harian Anda secara fleksibel agar ritme metabolisme tubuh tetap optimal.
             </p>
           </div>
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 w-fit">
-            <Clock className="w-3.5 h-3.5 text-amber-500" />
-            <span>Notifikasi Audio & Push Aktif</span>
-          </span>
         </div>
 
         <form onSubmit={handleSaveReminders} className="space-y-6">
@@ -415,7 +348,7 @@ const ResepSehatPage = () => {
               Pilihan Resep Bergizi
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Menyesuaikan kebutuhan nutrisi, perkiraan biaya per porsi, dan resep favorit Anda.
+              Menyesuaikan kebutuhan nutrisi dan resep favorit Anda.
             </p>
           </div>
 
@@ -456,79 +389,7 @@ const ResepSehatPage = () => {
               <Sparkles className="w-3 h-3 text-amber-600" />
               <span>Rekomendasi Profil</span>
             </button>
-            <button
-              onClick={() => setActiveFilter('dewasa')}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                activeFilter === 'dewasa'
-                  ? 'bg-lime-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-              }`}
-            >
-              Dewasa
-            </button>
-            <button
-              onClick={() => setActiveFilter('lansia')}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                activeFilter === 'lansia'
-                  ? 'bg-lime-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-              }`}
-            >
-              Lansia
-            </button>
           </div>
-        </div>
-
-        {/* FEATURE 2: Filter Perkiraan Biaya per Porsi (Hemat, Sedang, Premium) */}
-        <div className="flex items-center gap-2 flex-wrap pt-1">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1 mr-1">
-            <Tag className="w-3.5 h-3.5 text-amber-500" />
-            <span>Kategori Biaya:</span>
-          </span>
-
-          <button
-            onClick={() => setCostFilter('semua')}
-            className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-              costFilter === 'semua'
-                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
-                : 'bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
-            }`}
-          >
-            Semua Biaya
-          </button>
-
-          <button
-            onClick={() => setCostFilter('hemat')}
-            className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
-              costFilter === 'hemat'
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
-            }`}
-          >
-            🟢 Hemat (&lt; Rp 15rb)
-          </button>
-
-          <button
-            onClick={() => setCostFilter('sedang')}
-            className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
-              costFilter === 'sedang'
-                ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-100'
-            }`}
-          >
-            🟡 Sedang (Rp 15rb - 30rb)
-          </button>
-
-          <button
-            onClick={() => setCostFilter('premium')}
-            className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
-              costFilter === 'premium'
-                ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
-                : 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800 hover:bg-purple-100'
-            }`}
-          >
-            🟣 Premium (&gt; Rp 30rb)
-          </button>
         </div>
       </div>
 
@@ -583,13 +444,6 @@ const ResepSehatPage = () => {
                   </span>
                 </h3>
 
-                {/* FEATURE 2: Perkiraan Biaya per Porsi Badge */}
-                {recipe.costPerServing && (
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border mb-2 ${getCostBadgeClass(recipe.costCategory)}`}>
-                    {recipe.costPerServing} • {recipe.costTier || 'Sedang'}
-                  </span>
-                )}
-
                 {/* Calories badge */}
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-3">
                   {recipe.calories} kkal / porsi
@@ -624,14 +478,11 @@ const ResepSehatPage = () => {
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
               {activeFilter === 'favorit'
                 ? 'Anda belum menyimpan resep favorit. Klik ikon hati pada kartu resep mana saja untuk menyimpannya di sini!'
-                : 'Coba ubah opsi filter kategori atau perkiraan biaya per porsi di atas.'}
+                : 'Coba ubah opsi filter di atas.'}
             </p>
           </div>
           <button
-            onClick={() => {
-              setActiveFilter('semua');
-              setCostFilter('semua');
-            }}
+            onClick={() => setActiveFilter('semua')}
             className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#a0522d] hover:bg-[#8b4513] text-white transition-all shadow"
           >
             Tampilkan Semua Menu
@@ -645,126 +496,6 @@ const ResepSehatPage = () => {
           recipe={selectedRecipe}
           onClose={() => setSelectedRecipe(null)}
         />
-      )}
-
-      {/* Modal Penyesuaian Profil Kalori (Mifflin-St Jeor) */}
-      {showCalorieModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div 
-            className="bg-white dark:bg-navy-900 rounded-[32px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 dark:border-navy-800 relative space-y-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-gliker text-xl font-bold text-slate-900 dark:text-white">
-                Sesuaikan Profil Fisik
-              </h3>
-              <button
-                onClick={() => setShowCalorieModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold p-1"
-              >
-                ✕
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Kebutuhan kalori harian (TDEE) dihitung secara ilmiah dari formula Mifflin-St Jeor berdasarkan parameter tubuh Anda.
-            </p>
-
-            <form onSubmit={handleSaveCalorieProfile} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Jenis Kelamin
-                  </label>
-                  <select
-                    value={tempProfile.gender}
-                    onChange={(e) => setTempProfile(prev => ({ ...prev, gender: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white"
-                  >
-                    <option value="wanita">Wanita</option>
-                    <option value="pria">Pria</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Usia (tahun)
-                  </label>
-                  <input
-                    type="number"
-                    min="15"
-                    max="100"
-                    value={tempProfile.age}
-                    onChange={(e) => setTempProfile(prev => ({ ...prev, age: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Berat Badan (kg)
-                  </label>
-                  <input
-                    type="number"
-                    min="30"
-                    max="200"
-                    value={tempProfile.weight}
-                    onChange={(e) => setTempProfile(prev => ({ ...prev, weight: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Tinggi Badan (cm)
-                  </label>
-                  <input
-                    type="number"
-                    min="100"
-                    max="230"
-                    value={tempProfile.height}
-                    onChange={(e) => setTempProfile(prev => ({ ...prev, height: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Tingkat Aktivitas Harian
-                </label>
-                <select
-                  value={tempProfile.activityLevel}
-                  onChange={(e) => setTempProfile(prev => ({ ...prev, activityLevel: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl text-xs font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white"
-                >
-                  <option value="sedentari">Sedentari (Banyak duduk / Dalam Rumah - x1.2)</option>
-                  <option value="ringan">Ringan (Olahraga ringan 1-3 hari/mgg - x1.375)</option>
-                  <option value="moderat">Moderat (Aktif bergerak / Luar Rumah - x1.55)</option>
-                  <option value="sangat_aktif">Sangat Aktif (Pekerjaan fisik berat - x1.725)</option>
-                </select>
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowCalorieModal(false)}
-                  className="px-4 py-2 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-700"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-full text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow"
-                >
-                  Hitung Ulang & Simpan
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
       )}
 
     </div>

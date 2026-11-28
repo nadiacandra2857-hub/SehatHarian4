@@ -27,16 +27,13 @@ import {
   Footprints,
   Lightbulb,
   Heart,
-  Trash2,
   Plus,
   PauseCircle,
   PlayCircle,
   Sliders,
   BedDouble,
   BarChart2,
-  HelpCircle,
-  List,
-  Grid
+  HelpCircle
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -63,9 +60,7 @@ const JadwalTidurPage = () => {
     setSleepSchedule, 
     totalSleepHours, 
     sleepImpact,
-    sleepHistory,
     logDailySleep,
-    deleteSleepLog,
     toggleHolidayMode,
     updateRecurringSchedule,
     sleepDebt,
@@ -87,9 +82,21 @@ const JadwalTidurPage = () => {
   }, []);
 
   const currentHour = currentTime.getHours();
-  const isDaytime = currentHour >= 6 && currentHour < 18;
+  // Waktu pagi sampai siang: 06:00 - 14:59 (jam 6 pagi s/d jam 2 siang)
+  // Waktu sore sampai malam: 15:00 - 05:59 (jam 3 sore s/d jam 5 pagi)
+  const isPagiSiang = currentHour >= 6 && currentHour < 15;
+  const isDaytime = isPagiSiang;
 
-  // Format digital clock HH:mm:ss
+  // Pratinjau mode Pagi/Siang vs Sore/Malam (klik kartu untuk beralih mode)
+  const [previewTimeMode, setPreviewTimeMode] = useState(null); // null = otomatis, 'day' = pagi/siang, 'night' = sore/malam
+  const effectiveIsPagiSiang = previewTimeMode !== null ? previewTimeMode === 'day' : isPagiSiang;
+
+  // Format jam digital HH : mm (spasi di samping titik dua persis sesuai referensi)
+  const hoursStr = String(currentTime.getHours()).padStart(2, '0');
+  const minutesStr = String(currentTime.getMinutes()).padStart(2, '0');
+  const displayTimeString = `${hoursStr} : ${minutesStr}`;
+
+  // Format digital clock HH:mm
   const liveTimeString = currentTime.toLocaleTimeString([], { 
     hour: '2-digit', 
     minute: '2-digit',
@@ -221,11 +228,6 @@ const JadwalTidurPage = () => {
   };
 
   // ----------------------------------------------------
-  // FEATURE 1: Riwayat Tidur Harian State (List vs Calendar View)
-  // ----------------------------------------------------
-  const [historyViewMode, setHistoryViewMode] = useState('list'); // 'list' | 'grid'
-
-  // ----------------------------------------------------
   // FEATURE 7: Tips Tidur Sesuai Profil
   // ----------------------------------------------------
   const userAge = currentUser?.ageGroup || 'dewasa';
@@ -326,143 +328,335 @@ const JadwalTidurPage = () => {
         </div>
       )}
 
-      {/* 2. Sleep Schedule Section (Live Card on Left, 3 Yellow/Orange Cards on Right) */}
+      {/* 2. Sleep Schedule Section (Jam Saat Ini on Left, Jadwal Berulang per Hari on Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
-        {/* Left Live Real-Time Clock Card matching Elemen1/Elemen2 */}
-        <div className={`lg:col-span-4 rounded-[36px] p-8 flex flex-col justify-between items-center text-center shadow-xl border relative overflow-hidden transition-all duration-700 ${
-          isDaytime
-            ? 'bg-gradient-to-b from-[#86efac] via-[#a7f3d0] to-[#6ee7b7] text-slate-900 border-emerald-300'
-            : 'bg-gradient-to-b from-[#0f2137] via-[#163354] to-[#0c1a2c] text-white border-blue-900'
-        }`}>
-          <div>
-            <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-2 ${
-              isDaytime ? 'bg-slate-900/10 text-slate-900' : 'bg-white/10 text-lime-400'
+        {/* Left: Tampilan Jam Saat Ini Sesuai Referensi (Sore-Malam & Pagi-Siang) */}
+        <div 
+          onClick={() => setPreviewTimeMode(prev => prev === null ? (effectiveIsPagiSiang ? 'night' : 'day') : (prev === 'day' ? 'night' : null))}
+          title="Klik kartu ini untuk beralih pratinjau mode Pagi/Siang dan Sore/Malam"
+          className={`lg:col-span-4 rounded-[40px] sm:rounded-[44px] flex flex-col justify-between items-center text-center shadow-xl relative overflow-hidden transition-all duration-700 cursor-pointer select-none min-h-[380px] sm:min-h-[420px] ${
+            effectiveIsPagiSiang
+              ? 'bg-gradient-to-b from-[#82f53d] via-[#8ef648] to-[#76ec32] border border-lime-400/40'
+              : 'bg-gradient-to-b from-[#182744] via-[#1f3052] to-[#15223a] border border-slate-700/50'
+          }`}
+        >
+          {/* Top Header: Waktu Tidur & Digital Time (HH : mm) */}
+          <div className="pt-8 sm:pt-10 px-6">
+            <span className={`block text-sm sm:text-base font-normal tracking-wide ${
+              effectiveIsPagiSiang ? 'text-[#365314]' : 'text-slate-100'
             }`}>
-              {reminderStatus.label}
+              Waktu Tidur
             </span>
 
-            <div className="font-mono text-5xl font-black tracking-tight my-2">
-              {liveTimeString}
+            <div className={`mt-2 font-sans text-5xl sm:text-6xl font-black tracking-tight ${
+              effectiveIsPagiSiang ? 'text-[#446312]' : 'text-white'
+            }`}>
+              {displayTimeString}
             </div>
-
-            <p className="text-xs opacity-80">
-              {isDaytime ? 'Sinar matahari aktif & metabolisme optimal' : 'Waktu relaksasi tubuh & pemulihan energi'}
-            </p>
           </div>
 
-          {/* Smiling Sun (Day) or Moon (Night) illustration */}
-          <div className="my-6">
+          {/* Bottom Illustration (Nestled at the bottom border) */}
+          <div className="w-full flex justify-center pb-5 sm:pb-6 px-6">
             <img 
-              src={isDaytime ? '/assets/JadwalTidur/Elemen2.png' : '/assets/JadwalTidur/Elemen1.png'} 
-              alt={isDaytime ? 'Matahari Pagi' : 'Bulan Malam'} 
-              className="w-40 h-40 object-contain drop-shadow-xl animate-pulse" 
+              src={effectiveIsPagiSiang ? '/assets/JadwalTidur/Elemen1.png' : '/assets/JadwalTidur/Elemen2.png'} 
+              alt={effectiveIsPagiSiang ? 'Ilustrasi Pagi Hari' : 'Ilustrasi Malam Hari'} 
+              className="w-52 sm:w-60 h-auto max-h-56 object-contain drop-shadow-md transition-all duration-500" 
             />
           </div>
-
-          {/* FEATURE 8: Toggle Mode Libur Button */}
-          <button
-            onClick={toggleHolidayMode}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm ${
-              sleepSchedule.isHolidayMode 
-                ? 'bg-amber-500 text-white hover:bg-amber-600'
-                : (isDaytime ? 'bg-white/70 hover:bg-white text-slate-800' : 'bg-white/10 hover:bg-white/20 text-white')
-            }`}
-            title="Nyalakan/matikan mode libur untuk menjeda alarm sementara"
-          >
-            {sleepSchedule.isHolidayMode ? (
-              <>
-                <PlayCircle className="w-4 h-4 text-white" />
-                <span>Mode Libur: AKTIF</span>
-              </>
-            ) : (
-              <>
-                <PauseCircle className="w-4 h-4" />
-                <span>Mode Libur: NONAKTIF</span>
-              </>
-            )}
-          </button>
         </div>
 
-        {/* Right Yellow/Orange Container with 3 Cards */}
-        <div className="lg:col-span-8 bg-[#f59e0b] dark:bg-[#b45309] rounded-[36px] p-6 sm:p-8 flex flex-col justify-between shadow-xl border border-amber-300/60 dark:border-amber-700">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
-            
-            {/* Card 1: Jadwal Bangun */}
-            <div className="bg-[#fef08a] dark:bg-[#78350f] rounded-3xl p-5 flex flex-col justify-between text-slate-900 dark:text-amber-100 shadow-md">
+        {/* Right: Kotak pada samping jam saat ini -> JADWAL BERULANG PER HARI (Card Kuning) */}
+        <div className="lg:col-span-8 bg-[#fef08a] dark:bg-[#78350f]/80 rounded-[36px] p-6 sm:p-8 flex flex-col justify-between shadow-xl border border-amber-300/80 dark:border-amber-700/60 text-slate-950 dark:text-amber-50 transition-all">
+          <div className="space-y-4">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold">Jadwal Bangun</p>
-                <div className="font-gliker text-4xl font-black text-slate-950 dark:text-white my-2">
-                  {sleepSchedule.wakeTime}
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-amber-300 dark:border-amber-800 flex items-center justify-between gap-2">
-                <button
-                  onClick={() => setActivePicker('wake')}
-                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#a0522d] text-white hover:bg-[#8b4513] transition-all uppercase tracking-wider"
-                >
-                  ATUR
-                </button>
-                <button
-                  onClick={() => previewRingtone(sleepSchedule.wakeRingtone)}
-                  className="p-2 rounded-full bg-white/60 dark:bg-black/20 hover:bg-white text-slate-800 dark:text-white transition-all"
-                  title="Dengar Contoh Nada Alarm Bangun"
-                >
-                  <Bell className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Card 2: Jadwal Tidur */}
-            <div className="bg-[#bae6fd] dark:bg-[#0c4a6e] rounded-3xl p-5 flex flex-col justify-between text-slate-900 dark:text-sky-100 shadow-md">
-              <div>
-                <p className="text-xs font-semibold">Jadwal Tidur</p>
-                <div className="font-gliker text-4xl font-black text-slate-950 dark:text-white my-2">
-                  {sleepSchedule.sleepTime}
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-sky-300 dark:border-sky-800 flex items-center justify-between gap-2">
-                <button
-                  onClick={() => setActivePicker('sleep')}
-                  className="px-4 py-1.5 rounded-full text-xs font-bold bg-[#0f2d4e] text-white hover:bg-[#0a1e34] transition-all uppercase tracking-wider"
-                >
-                  ATUR
-                </button>
-                <button
-                  onClick={() => previewRingtone(sleepSchedule.sleepRingtone)}
-                  className="p-2 rounded-full bg-white/60 dark:bg-black/20 hover:bg-white text-slate-800 dark:text-white transition-all"
-                  title="Dengar Contoh Nada Alarm Tidur"
-                >
-                  <Bell className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Card 3: Total Tidur & Status Otomatis (FEATURE 2) */}
-            <div className="bg-[#86efac] dark:bg-[#064e3b] rounded-3xl p-5 flex flex-col justify-between text-slate-900 dark:text-emerald-100 shadow-md">
-              <div>
-                <p className="text-xs font-semibold">Total Tidur Otomatis</p>
-                <div className="font-gliker text-4xl font-black text-slate-950 dark:text-white my-2">
-                  {totalSleepHours} <span className="text-xl">Jam</span>
-                </div>
-                <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${sleepImpact.color}`}>
-                  {totalSleepHours >= 5 ? 'Cukup (≥5 Jam)' : 'Kurang (<5 Jam)'}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-300/80 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200 mb-1.5 shadow-sm">
+                  <Sliders className="w-3.5 h-3.5" />
+                  Fitur Jadwal Berulang
                 </span>
+                <h3 className="font-gliker text-2xl font-black text-slate-950 dark:text-white tracking-tight">
+                  Jadwal Berulang per Hari
+                </h3>
+                <p className="text-xs text-slate-700 dark:text-amber-200/80 mt-0.5">
+                  Atur waktu tidur dan bangun otomatis per hari aktif agar tidak perlu mengatur ulang setiap hari.
+                </p>
               </div>
 
-              <div className="text-[10px] text-slate-700 dark:text-emerald-200/90 pt-2 border-t border-emerald-300 dark:border-emerald-800 leading-tight">
-                Standar minimal: ≥5 jam per malam
+              {/* Mode Libur & Tabs */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleHolidayMode}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs ${
+                    sleepSchedule.isHolidayMode
+                      ? 'bg-amber-600 text-white shadow'
+                      : 'bg-white/80 hover:bg-white text-slate-800 dark:bg-navy-800 dark:text-amber-100 border border-amber-300/50'
+                  }`}
+                  title="Nyalakan/matikan mode libur untuk menjeda alarm sementara"
+                >
+                  {sleepSchedule.isHolidayMode ? (
+                    <PlayCircle className="w-3.5 h-3.5 text-white" />
+                  ) : (
+                    <PauseCircle className="w-3.5 h-3.5 text-slate-700 dark:text-amber-200" />
+                  )}
+                  <span>{sleepSchedule.isHolidayMode ? 'Mode Libur: AKTIF' : 'Mode Libur'}</span>
+                </button>
+
+                {/* Mode Switch Tabs: Preset vs Kustom */}
+                <div className="flex items-center bg-amber-200/60 dark:bg-black/30 p-1 rounded-2xl w-fit">
+                  <button
+                    type="button"
+                    onClick={() => setRecurringTab('preset')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      recurringTab === 'preset'
+                        ? 'bg-white dark:bg-navy-800 text-slate-950 dark:text-white shadow-sm'
+                        : 'text-slate-700 dark:text-amber-200/80 hover:text-slate-950'
+                    }`}
+                  >
+                    Preset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecurringTab('custom')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      recurringTab === 'custom'
+                        ? 'bg-white dark:bg-navy-800 text-slate-950 dark:text-white shadow-sm'
+                        : 'text-slate-700 dark:text-amber-200/80 hover:text-slate-950'
+                    }`}
+                  >
+                    Kustom
+                  </button>
+                </div>
               </div>
             </div>
 
+            {/* Content: Preset Mode */}
+            {recurringTab === 'preset' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Hari Kerja (Senin - Jumat) */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/70 dark:bg-black/25 border border-amber-300/60 dark:border-amber-700/40 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-xs sm:text-sm text-slate-950 dark:text-white">Hari Kerja (Senin – Jumat)</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-amber-200/70">Rutinitas kerja dan aktivitas harian</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        checked={recurringPresetState.weekdays.active}
+                        onChange={(e) => setRecurringPresetState(prev => ({
+                          ...prev,
+                          weekdays: { ...prev.weekdays, active: e.target.checked }
+                        }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-navy-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#a0522d]"></div>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-amber-200 mb-1">
+                        Jam Tidur
+                      </label>
+                      <input
+                        type="time"
+                        value={recurringPresetState.weekdays.sleepTime}
+                        disabled={!recurringPresetState.weekdays.active}
+                        onChange={(e) => setRecurringPresetState(prev => ({
+                          ...prev,
+                          weekdays: { ...prev.weekdays, sleepTime: e.target.value }
+                        }))}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-navy-900 border border-amber-300/70 dark:border-amber-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#a0522d] disabled:opacity-50"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-amber-200 mb-1">
+                        Jam Bangun
+                      </label>
+                      <input
+                        type="time"
+                        value={recurringPresetState.weekdays.wakeTime}
+                        disabled={!recurringPresetState.weekdays.active}
+                        onChange={(e) => setRecurringPresetState(prev => ({
+                          ...prev,
+                          weekdays: { ...prev.weekdays, wakeTime: e.target.value }
+                        }))}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-navy-900 border border-amber-300/70 dark:border-amber-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#a0522d] disabled:opacity-50"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs pt-2 border-t border-amber-300/40 dark:border-amber-700/30">
+                    <span className="text-[11px] text-slate-600 dark:text-amber-200/70">Durasi terhitung:</span>
+                    <span className="font-bold text-slate-950 dark:text-white flex items-center gap-1.5 text-xs">
+                      {computeSleepDuration(recurringPresetState.weekdays.sleepTime, recurringPresetState.weekdays.wakeTime)} Jam
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        computeSleepDuration(recurringPresetState.weekdays.sleepTime, recurringPresetState.weekdays.wakeTime) >= 5
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                      }`}>
+                        {computeSleepDuration(recurringPresetState.weekdays.sleepTime, recurringPresetState.weekdays.wakeTime) >= 5 ? 'Cukup' : 'Kurang'}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Akhir Pekan (Sabtu - Minggu) */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/70 dark:bg-black/25 border border-amber-300/60 dark:border-amber-700/40 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-xs sm:text-sm text-slate-950 dark:text-white">Akhir Pekan (Sabtu – Minggu)</h4>
+                      <p className="text-[11px] text-slate-600 dark:text-amber-200/70">Waktu santai dan pemulihan stamina</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        checked={recurringPresetState.weekends.active}
+                        onChange={(e) => setRecurringPresetState(prev => ({
+                          ...prev,
+                          weekends: { ...prev.weekends, active: e.target.checked }
+                        }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-navy-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#a0522d]"></div>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-amber-200 mb-1">
+                        Jam Tidur
+                      </label>
+                      <input
+                        type="time"
+                        value={recurringPresetState.weekends.sleepTime}
+                        disabled={!recurringPresetState.weekends.active}
+                        onChange={(e) => setRecurringPresetState(prev => ({
+                          ...prev,
+                          weekends: { ...prev.weekends, sleepTime: e.target.value }
+                        }))}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-navy-900 border border-amber-300/70 dark:border-amber-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#a0522d] disabled:opacity-50"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-amber-200 mb-1">
+                        Jam Bangun
+                      </label>
+                      <input
+                        type="time"
+                        value={recurringPresetState.weekends.wakeTime}
+                        disabled={!recurringPresetState.weekends.active}
+                        onChange={(e) => setRecurringPresetState(prev => ({
+                          ...prev,
+                          weekends: { ...prev.weekends, wakeTime: e.target.value }
+                        }))}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-navy-900 border border-amber-300/70 dark:border-amber-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#a0522d] disabled:opacity-50"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs pt-2 border-t border-amber-300/40 dark:border-amber-700/30">
+                    <span className="text-[11px] text-slate-600 dark:text-amber-200/70">Durasi terhitung:</span>
+                    <span className="font-bold text-slate-950 dark:text-white flex items-center gap-1.5 text-xs">
+                      {computeSleepDuration(recurringPresetState.weekends.sleepTime, recurringPresetState.weekends.wakeTime)} Jam
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        computeSleepDuration(recurringPresetState.weekends.sleepTime, recurringPresetState.weekends.wakeTime) >= 5
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                      }`}>
+                        {computeSleepDuration(recurringPresetState.weekends.sleepTime, recurringPresetState.weekends.wakeTime) >= 5 ? 'Cukup' : 'Kurang'}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Content: Custom Mode */}
+            {recurringTab === 'custom' && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 max-h-[300px] overflow-y-auto pr-1">
+                {Object.keys(recurringCustomState).map(day => {
+                  const dayConfig = recurringCustomState[day];
+                  const dur = computeSleepDuration(dayConfig.sleepTime, dayConfig.wakeTime);
+                  return (
+                    <div 
+                      key={day}
+                      className={`p-3 rounded-2xl border transition-all ${
+                        dayConfig.active 
+                          ? 'bg-white/80 dark:bg-black/30 border-amber-300/70 dark:border-amber-700' 
+                          : 'bg-white/30 dark:bg-black/10 border-amber-200/40 dark:border-amber-900/40 opacity-60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-bold text-xs text-slate-950 dark:text-white">{day}</span>
+                        <input
+                          type="checkbox"
+                          checked={dayConfig.active}
+                          onChange={(e) => setRecurringCustomState(prev => ({
+                            ...prev,
+                            [day]: { ...prev[day], active: e.target.checked }
+                          }))}
+                          className="rounded text-[#a0522d] focus:ring-[#a0522d] w-3.5 h-3.5 cursor-pointer"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-1 text-[11px]">
+                          <span className="text-slate-600 dark:text-amber-200/70">Tidur:</span>
+                          <input
+                            type="time"
+                            value={dayConfig.sleepTime}
+                            disabled={!dayConfig.active}
+                            onChange={(e) => setRecurringCustomState(prev => ({
+                              ...prev,
+                              [day]: { ...prev[day], sleepTime: e.target.value }
+                            }))}
+                            className="px-1.5 py-0.5 text-[11px] rounded font-bold bg-white dark:bg-navy-900 border border-amber-300 text-slate-900 dark:text-white"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-1 text-[11px]">
+                          <span className="text-slate-600 dark:text-amber-200/70">Bangun:</span>
+                          <input
+                            type="time"
+                            value={dayConfig.wakeTime}
+                            disabled={!dayConfig.active}
+                            onChange={(e) => setRecurringCustomState(prev => ({
+                              ...prev,
+                              [day]: { ...prev[day], wakeTime: e.target.value }
+                            }))}
+                            className="px-1.5 py-0.5 text-[11px] rounded font-bold bg-white dark:bg-navy-900 border border-amber-300 text-slate-900 dark:text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-2 pt-1.5 border-t border-amber-200 dark:border-amber-800 flex items-center justify-between text-[10px]">
+                        <span className="font-bold">{dur} Jam</span>
+                        <span className={`px-1.5 py-0.2 rounded-full font-bold ${
+                          dur >= 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {dur >= 5 ? 'Cukup' : 'Kurang'}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Penjelasan Dampak Kesehatan Sesuai PRD */}
-          <div className="mt-5 bg-white/20 dark:bg-black/20 rounded-2xl p-4 text-xs text-white leading-relaxed">
-            <strong>Dampak Durasi Tidur: </strong>
-            <span>{sleepImpact.impact}</span>
+          {/* Footer Action Button */}
+          <div className="pt-4 mt-3 border-t border-amber-300/60 dark:border-amber-700/40 flex justify-end">
+            <button
+              type="button"
+              onClick={handleSaveRecurring}
+              className="w-full sm:w-auto px-6 py-2.5 rounded-full text-xs font-bold bg-[#a0522d] hover:bg-[#8b4513] text-white shadow-md transition-all flex items-center justify-center gap-2 uppercase tracking-wider active:scale-95"
+            >
+              <Check className="w-4 h-4" />
+              <span>Terapkan Jadwal Berulang</span>
+            </button>
           </div>
         </div>
 
@@ -606,688 +800,171 @@ const JadwalTidurPage = () => {
       </div>
 
       {/* ========================================================================= */}
-      {/* FEATURE 4: Jadwal Berulang per Hari (Recurring Daily Schedule) */}
+      {/* CARD BIRU: Catat Kualitas Tidur & Evaluasi Harian */}
+      {/* Sesuai gaya desain referensi (warna pastel sky-blue, rounded modern, navy pill button) */}
       {/* ========================================================================= */}
-      <div className="bg-white dark:bg-navy-900 rounded-[36px] p-6 sm:p-8 shadow-sm border border-slate-200/70 dark:border-navy-800 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-indigo-500" />
-              <h3 className="font-gliker text-xl font-bold text-slate-900 dark:text-white">
-                Jadwal Berulang per Hari
-              </h3>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Atur waktu tidur dan bangun otomatis per hari aktif agar tidak perlu mengatur ulang setiap hari.
-            </p>
-          </div>
-
-          {/* Mode Switch Tabs: Preset (Hari Kerja/Akhir Pekan) vs Kustom Tiap Hari */}
-          <div className="flex items-center bg-slate-100 dark:bg-navy-800 p-1 rounded-2xl">
-            <button
-              onClick={() => setRecurringTab('preset')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                recurringTab === 'preset'
-                  ? 'bg-white dark:bg-navy-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-              }`}
-            >
-              Preset Hari Kerja & Akhir Pekan
-            </button>
-            <button
-              onClick={() => setRecurringTab('custom')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                recurringTab === 'custom'
-                  ? 'bg-white dark:bg-navy-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-              }`}
-            >
-              Kustom Tiap Hari
-            </button>
-          </div>
-        </div>
-
-        {/* Tab 1: Preset Hari Kerja (Senin-Jumat) & Akhir Pekan (Sabtu-Minggu) */}
-        {recurringTab === 'preset' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Hari Kerja (Senin - Jumat) */}
-            <div className="p-6 rounded-[28px] bg-slate-50 dark:bg-navy-800/60 border border-slate-200/80 dark:border-navy-700 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Hari Kerja (Senin – Jumat)</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Rutinitas kerja dan aktivitas harian</p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    checked={recurringPresetState.weekdays.active}
-                    onChange={(e) => setRecurringPresetState(prev => ({
-                      ...prev,
-                      weekdays: { ...prev.weekdays, active: e.target.checked }
-                    }))}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-navy-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                </label>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                    Jam Tidur
-                  </label>
-                  <input
-                    type="time"
-                    value={recurringPresetState.weekdays.sleepTime}
-                    disabled={!recurringPresetState.weekdays.active}
-                    onChange={(e) => setRecurringPresetState(prev => ({
-                      ...prev,
-                      weekdays: { ...prev.weekdays, sleepTime: e.target.value }
-                    }))}
-                    className="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                    Jam Bangun
-                  </label>
-                  <input
-                    type="time"
-                    value={recurringPresetState.weekdays.wakeTime}
-                    disabled={!recurringPresetState.weekdays.active}
-                    onChange={(e) => setRecurringPresetState(prev => ({
-                      ...prev,
-                      weekdays: { ...prev.weekdays, wakeTime: e.target.value }
-                    }))}
-                    className="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
-                  />
-                </div>
-              </div>
-
-              {/* Automatic duration calculation */}
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200 dark:border-navy-700">
-                <span className="text-slate-500 dark:text-slate-400">Durasi terhitung:</span>
-                <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                  {computeSleepDuration(recurringPresetState.weekdays.sleepTime, recurringPresetState.weekdays.wakeTime)} Jam
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                    computeSleepDuration(recurringPresetState.weekdays.sleepTime, recurringPresetState.weekdays.wakeTime) >= 5
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                  }`}>
-                    {computeSleepDuration(recurringPresetState.weekdays.sleepTime, recurringPresetState.weekdays.wakeTime) >= 5 ? 'Cukup' : 'Kurang'}
-                  </span>
-                </span>
-              </div>
-            </div>
-
-            {/* Akhir Pekan (Sabtu - Minggu) */}
-            <div className="p-6 rounded-[28px] bg-slate-50 dark:bg-navy-800/60 border border-slate-200/80 dark:border-navy-700 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Akhir Pekan (Sabtu – Minggu)</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Waktu santai dan pemulihan stamina</p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    checked={recurringPresetState.weekends.active}
-                    onChange={(e) => setRecurringPresetState(prev => ({
-                      ...prev,
-                      weekends: { ...prev.weekends, active: e.target.checked }
-                    }))}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-navy-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                </label>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                    Jam Tidur
-                  </label>
-                  <input
-                    type="time"
-                    value={recurringPresetState.weekends.sleepTime}
-                    disabled={!recurringPresetState.weekends.active}
-                    onChange={(e) => setRecurringPresetState(prev => ({
-                      ...prev,
-                      weekends: { ...prev.weekends, sleepTime: e.target.value }
-                    }))}
-                    className="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                    Jam Bangun
-                  </label>
-                  <input
-                    type="time"
-                    value={recurringPresetState.weekends.wakeTime}
-                    disabled={!recurringPresetState.weekends.active}
-                    onChange={(e) => setRecurringPresetState(prev => ({
-                      ...prev,
-                      weekends: { ...prev.weekends, wakeTime: e.target.value }
-                    }))}
-                    className="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
-                  />
-                </div>
-              </div>
-
-              {/* Automatic duration calculation */}
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200 dark:border-navy-700">
-                <span className="text-slate-500 dark:text-slate-400">Durasi terhitung:</span>
-                <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                  {computeSleepDuration(recurringPresetState.weekends.sleepTime, recurringPresetState.weekends.wakeTime)} Jam
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] ${
-                    computeSleepDuration(recurringPresetState.weekends.sleepTime, recurringPresetState.weekends.wakeTime) >= 5
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                  }`}>
-                    {computeSleepDuration(recurringPresetState.weekends.sleepTime, recurringPresetState.weekends.wakeTime) >= 5 ? 'Cukup' : 'Kurang'}
-                  </span>
-                </span>
-              </div>
-            </div>
-
-          </div>
-        )}
-
-        {/* Tab 2: Kustom Tiap Hari (Senin - Minggu) */}
-        {recurringTab === 'custom' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {Object.keys(recurringCustomState).map(day => {
-              const dayConfig = recurringCustomState[day];
-              const dur = computeSleepDuration(dayConfig.sleepTime, dayConfig.wakeTime);
-              return (
-                <div 
-                  key={day}
-                  className={`p-4 rounded-2xl border transition-all ${
-                    dayConfig.active 
-                      ? 'bg-slate-50 dark:bg-navy-800/80 border-slate-200 dark:border-navy-700' 
-                      : 'bg-slate-100/50 dark:bg-navy-900/40 border-slate-200/50 dark:border-navy-800 opacity-60'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="font-bold text-xs text-slate-900 dark:text-white">{day}</span>
-                    <input
-                      type="checkbox"
-                      checked={dayConfig.active}
-                      onChange={(e) => setRecurringCustomState(prev => ({
-                        ...prev,
-                        [day]: { ...prev[day], active: e.target.checked }
-                      }))}
-                      className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-slate-500">Tidur:</span>
-                      <input
-                        type="time"
-                        value={dayConfig.sleepTime}
-                        disabled={!dayConfig.active}
-                        onChange={(e) => setRecurringCustomState(prev => ({
-                          ...prev,
-                          [day]: { ...prev[day], sleepTime: e.target.value }
-                        }))}
-                        className="px-2 py-1 text-xs rounded-lg font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-slate-800 dark:text-white"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-slate-500">Bangun:</span>
-                      <input
-                        type="time"
-                        value={dayConfig.wakeTime}
-                        disabled={!dayConfig.active}
-                        onChange={(e) => setRecurringCustomState(prev => ({
-                          ...prev,
-                          [day]: { ...prev[day], wakeTime: e.target.value }
-                        }))}
-                        className="px-2 py-1 text-xs rounded-lg font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-slate-800 dark:text-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-2 border-t border-slate-200/60 dark:border-navy-700 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-400">{dur} Jam</span>
-                    <span className={`px-2 py-0.5 rounded-full font-bold ${
-                      dur >= 5 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                    }`}>
-                      {dur >= 5 ? 'Cukup' : 'Kurang'}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        <div className="flex justify-end pt-2">
-          <button
-            onClick={handleSaveRecurring}
-            className="px-6 py-3 rounded-full text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2 active:scale-95"
-          >
-            <Check className="w-4 h-4" />
-            <span>Terapkan Jadwal Berulang</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* FEATURE 5 & 9: Form Catat Kualitas Tidur Harian & Catatan Faktor */}
-      {/* ========================================================================= */}
-      <div className="bg-white dark:bg-navy-900 rounded-[36px] p-6 sm:p-8 shadow-sm border border-slate-200/70 dark:border-navy-800 space-y-6">
-        <div className="flex items-center gap-2">
-          <BedDouble className="w-5 h-5 text-emerald-500" />
-          <div>
-            <h3 className="font-gliker text-xl font-bold text-slate-900 dark:text-white">
-              Catat Kualitas Tidur & Evaluasi Harian
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Input jam tidur aktual, skor kualitas bangun, emoji kesegaran, dan faktor yang memengaruhi tidur Anda.
-            </p>
-          </div>
-        </div>
-
+      <div className="w-full bg-[#bae6fd] dark:bg-[#0c4a6e]/80 rounded-[36px] p-6 sm:p-8 flex flex-col justify-between shadow-xl border border-sky-300/80 dark:border-sky-700/60 text-slate-950 dark:text-sky-50 transition-all">
         <form onSubmit={handleSubmitSleepLog} className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            
-            {/* Tanggal */}
+          <div className="space-y-4">
+            {/* Header */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Tanggal Evaluasi
-              </label>
-              <input
-                type="date"
-                value={logForm.date}
-                max={todayDateStr}
-                onChange={(e) => setLogForm(prev => ({ ...prev, date: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-2xl text-sm font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                required
-              />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-200/80 dark:bg-sky-900/60 text-sky-950 dark:text-sky-200 mb-2 shadow-sm">
+                <BedDouble className="w-3.5 h-3.5" />
+                Evaluasi & Kualitas Harian
+              </span>
+              <h3 className="font-gliker text-2xl font-black text-slate-950 dark:text-white tracking-tight">
+                Catat Kualitas Tidur & Evaluasi Harian
+              </h3>
+              <p className="text-xs text-slate-700 dark:text-sky-200/80 mt-1">
+                Input jam tidur aktual, rating kualitas bangun, mood kesegaran, dan faktor istirahatmu.
+              </p>
             </div>
 
-            {/* Jam Mulai Tidur */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Jam Tidur Malam
-              </label>
-              <input
-                type="time"
-                value={logForm.sleepTime}
-                onChange={(e) => setLogForm(prev => ({ ...prev, sleepTime: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-2xl text-sm font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                required
-              />
-            </div>
-
-            {/* Jam Bangun Pagi */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Jam Bangun Pagi
-              </label>
-              <input
-                type="time"
-                value={logForm.wakeTime}
-                onChange={(e) => setLogForm(prev => ({ ...prev, wakeTime: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-2xl text-sm font-medium bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                required
-              />
-            </div>
-
-          </div>
-
-          {/* Kalkulasi Otomatis Durasi & Status (FEATURE 2) */}
-          <div className="bg-slate-50 dark:bg-navy-800/60 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-200/60 dark:border-navy-700">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
-                <Clock className="w-5 h-5" />
+            {/* Row 1: Tanggal, Jam Tidur, Jam Bangun, Durasi */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-black/25 border border-sky-300/60 dark:border-sky-700/40">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-sky-200 mb-1">
+                  Tanggal
+                </label>
+                <input
+                  type="date"
+                  value={logForm.date}
+                  max={todayDateStr}
+                  onChange={(e) => setLogForm(prev => ({ ...prev, date: e.target.value }))}
+                  className="w-full px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-navy-900 border border-sky-300 dark:border-sky-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0f2d4e]"
+                  required
+                />
               </div>
-              <div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">Durasi Tidur Otomatis:</span>
-                <div className="font-bold text-base text-slate-900 dark:text-white">
-                  {formDuration} Jam Istirahat
+              <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-black/25 border border-sky-300/60 dark:border-sky-700/40">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-sky-200 mb-1">
+                  Jam Tidur
+                </label>
+                <input
+                  type="time"
+                  value={logForm.sleepTime}
+                  onChange={(e) => setLogForm(prev => ({ ...prev, sleepTime: e.target.value }))}
+                  className="w-full px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-navy-900 border border-sky-300 dark:border-sky-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0f2d4e]"
+                  required
+                />
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-black/25 border border-sky-300/60 dark:border-sky-700/40">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-sky-200 mb-1">
+                  Jam Bangun
+                </label>
+                <input
+                  type="time"
+                  value={logForm.wakeTime}
+                  onChange={(e) => setLogForm(prev => ({ ...prev, wakeTime: e.target.value }))}
+                  className="w-full px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-navy-900 border border-sky-300 dark:border-sky-700 text-slate-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0f2d4e]"
+                  required
+                />
+              </div>
+              <div className="bg-white/80 dark:bg-black/30 rounded-2xl p-3.5 flex flex-col justify-between border border-sky-300/60 dark:border-sky-700/40">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-slate-600 dark:text-sky-200/70">Durasi Otomatis:</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                    formStatus === 'Cukup'
+                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      : 'bg-rose-100 text-rose-800 border border-rose-300'
+                  }`}>
+                    {formStatus}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-[#0f2d4e] dark:text-sky-300 flex items-center justify-center font-bold shrink-0">
+                    <Clock className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="font-black text-sm text-slate-950 dark:text-white">{formDuration} Jam Istirahat</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 dark:text-slate-400">Status Standar:</span>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                formStatus === 'Cukup'
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300'
-                  : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300'
-              }`}>
-                {formStatus} (Acuan: {formStatus === 'Cukup' ? '≥ 5 Jam' : '< 5 Jam'})
-              </span>
-            </div>
-          </div>
+            {/* Rating Kualitas Tidur & Mood */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Rating 1-5 Bintang */}
+              <div className="p-4 rounded-2xl bg-white/70 dark:bg-black/25 border border-sky-300/60 dark:border-sky-700/40">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-sky-200 mb-2">
+                  Rating Kualitas Tidur (1 - 5★)
+                </label>
+                <div className="flex items-center gap-2">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      type="button"
+                      key={star}
+                      onClick={() => setLogForm(prev => ({ ...prev, rating: star }))}
+                      className={`flex-1 py-2 px-1 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                        logForm.rating >= star
+                          ? 'bg-amber-100 text-amber-700 border border-amber-300 shadow-sm'
+                          : 'bg-white/60 dark:bg-navy-900 text-slate-400 hover:bg-white'
+                      }`}
+                    >
+                      <Star className={`w-4 h-4 ${logForm.rating >= star ? 'fill-amber-400 text-amber-500' : ''}`} />
+                      <span className="text-xs font-bold">{star}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Rating Kualitas Tidur (Skor 1-5 & Emoji Mood) (FEATURE 5) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Rating Bintang 1-5 */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Rating Kualitas Tidur (1 - 5 Bintang)
+              {/* Mood Bangun */}
+              <div className="p-4 rounded-2xl bg-white/70 dark:bg-black/25 border border-sky-300/60 dark:border-sky-700/40">
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-sky-200 mb-2">
+                  Kondisi / Mood Saat Bangun
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'segar', emoji: '😄', label: 'Segar' },
+                    { id: 'biasa', emoji: '😐', label: 'Biasa' },
+                    { id: 'lelah', emoji: '😫', label: 'Lelah' }
+                  ].map(m => (
+                    <button
+                      type="button"
+                      key={m.id}
+                      onClick={() => setLogForm(prev => ({ ...prev, mood: m.id }))}
+                      className={`py-2 px-2 rounded-xl border text-center transition-all ${
+                        logForm.mood === m.id
+                          ? 'bg-sky-500/20 border-[#0f2d4e] dark:border-sky-400 text-slate-950 dark:text-white font-bold shadow-sm'
+                          : 'bg-white/60 dark:bg-navy-900 border-slate-200 dark:border-navy-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      <span className="text-base block">{m.emoji}</span>
+                      <span className="text-xs font-bold">{m.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Catatan / Faktor yang memengaruhi tidur */}
+            <div className="p-4 rounded-2xl bg-white/70 dark:bg-black/25 border border-sky-300/60 dark:border-sky-700/40 space-y-2">
+              <label className="block text-[11px] font-semibold text-slate-700 dark:text-sky-200">
+                Catatan / Faktor Memengaruhi Tidur
               </label>
-              <div className="flex items-center gap-2">
-                {[1, 2, 3, 4, 5].map((star) => (
+              <div className="flex flex-wrap items-center gap-2">
+                {quickNotesOptions.map((chip, idx) => (
                   <button
                     type="button"
-                    key={star}
-                    onClick={() => setLogForm(prev => ({ ...prev, rating: star }))}
-                    className={`p-2.5 rounded-2xl transition-all flex items-center gap-1.5 ${
-                      logForm.rating >= star
-                        ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-500 border border-amber-300 dark:border-amber-700'
-                        : 'bg-slate-100 dark:bg-navy-800 text-slate-400 hover:bg-slate-200'
-                    }`}
+                    key={idx}
+                    onClick={() => handleAddQuickNote(chip)}
+                    className="px-3 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-black/30 hover:bg-white text-slate-800 dark:text-sky-200 transition-all border border-sky-300/60 dark:border-sky-700 shadow-xs"
                   >
-                    <Star className={`w-5 h-5 ${logForm.rating >= star ? 'fill-amber-400' : ''}`} />
-                    <span className="text-xs font-bold">{star}</span>
+                    + {chip}
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] text-slate-400 mt-1 block">
-                {logForm.rating === 5 && 'Sangat Nyenyak & Segar Penuh'}
-                {logForm.rating === 4 && 'Nyenyak & Bangun Nyaman'}
-                {logForm.rating === 3 && 'Cukup, Sempat Terbangun Sebentar'}
-                {logForm.rating === 2 && 'Kurang Nyenyak & Gelisah'}
-                {logForm.rating === 1 && 'Sangat Buruk / Sering Terjaga'}
-              </span>
-            </div>
-
-            {/* Pilihan Emoji Mood Bangun */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                Kondisi Fisik Saat Bangun
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                
-                {/* Segar */}
-                <button
-                  type="button"
-                  onClick={() => setLogForm(prev => ({ ...prev, mood: 'segar' }))}
-                  className={`p-3 rounded-2xl border text-center transition-all ${
-                    logForm.mood === 'segar'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-700 dark:text-emerald-300 font-bold shadow-sm'
-                      : 'bg-slate-50 dark:bg-navy-800 border-slate-200 dark:border-navy-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100'
-                  }`}
-                >
-                  <div className="text-2xl mb-1">😄</div>
-                  <span className="text-xs">Segar</span>
-                </button>
-
-                {/* Biasa */}
-                <button
-                  type="button"
-                  onClick={() => setLogForm(prev => ({ ...prev, mood: 'biasa' }))}
-                  className={`p-3 rounded-2xl border text-center transition-all ${
-                    logForm.mood === 'biasa'
-                      ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-700 dark:text-amber-300 font-bold shadow-sm'
-                      : 'bg-slate-50 dark:bg-navy-800 border-slate-200 dark:border-navy-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100'
-                  }`}
-                >
-                  <div className="text-2xl mb-1">😐</div>
-                  <span className="text-xs">Biasa</span>
-                </button>
-
-                {/* Lelah */}
-                <button
-                  type="button"
-                  onClick={() => setLogForm(prev => ({ ...prev, mood: 'lelah' }))}
-                  className={`p-3 rounded-2xl border text-center transition-all ${
-                    logForm.mood === 'lelah'
-                      ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-700 dark:text-rose-300 font-bold shadow-sm'
-                      : 'bg-slate-50 dark:bg-navy-800 border-slate-200 dark:border-navy-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100'
-                  }`}
-                >
-                  <div className="text-2xl mb-1">😫</div>
-                  <span className="text-xs">Lelah</span>
-                </button>
-
-              </div>
-            </div>
-
-          </div>
-
-          {/* FEATURE 9: Catatan Harian & Faktor yang Memengaruhi Tidur */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Catatan Harian (Faktor yang Memengaruhi Tidur)
-            </label>
-            <textarea
-              rows={2}
-              value={logForm.note}
-              onChange={(e) => setLogForm(prev => ({ ...prev, note: e.target.value }))}
-              placeholder="Contoh: Minum kopi malam hari, lembur tugas deadline, atau kamar terlalu gerah..."
-              className="w-full px-4 py-3 rounded-2xl text-xs bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed"
-            />
-
-            {/* Quick chips selector */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[11px] text-slate-500 font-medium">Saran faktor cepat:</span>
-              {quickNotesOptions.map((chip, idx) => (
-                <button
-                  type="button"
-                  key={idx}
-                  onClick={() => handleAddQuickNote(chip)}
-                  className="px-2.5 py-1 rounded-full text-[11px] bg-slate-100 dark:bg-navy-800 hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-navy-700 text-slate-600 dark:text-slate-300 transition-all border border-slate-200/60 dark:border-navy-700"
-                >
-                  {chip}
-                </button>
-              ))}
             </div>
           </div>
 
-          <div className="flex justify-end pt-2">
+          {/* Footer Action Button (Dark Navy Pill Button matching Screenshot Reference) */}
+          <div className="pt-4 border-t border-sky-300/60 dark:border-sky-700/40 flex justify-end">
             <button
               type="submit"
-              className="px-8 py-3.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 transition-all flex items-center gap-2 active:scale-95"
+              className="w-full sm:w-auto px-7 py-3 rounded-full text-xs font-bold bg-[#0f2d4e] hover:bg-[#0a1e34] text-white shadow-md transition-all flex items-center justify-center gap-2 uppercase tracking-wider active:scale-95"
             >
               <Check className="w-4 h-4" />
               <span>Simpan Catatan Tidur Hari Ini</span>
             </button>
           </div>
-
         </form>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* FEATURE 1: Riwayat Tidur Harian (List View & Grid / Kalender) */}
-      {/* ========================================================================= */}
-      <div className="bg-white dark:bg-navy-900 rounded-[36px] p-6 sm:p-8 shadow-sm border border-slate-200/70 dark:border-navy-800 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-indigo-500" />
-              <h3 className="font-gliker text-xl font-bold text-slate-900 dark:text-white">
-                Riwayat Tidur Harian & Pola Istirahat
-              </h3>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Daftar jam tidur dan bangun harian pengguna untuk melihat konsistensi ritme tidur.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex items-center bg-slate-100 dark:bg-navy-800 p-1 rounded-2xl">
-              <button
-                onClick={() => setHistoryViewMode('list')}
-                className={`p-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1 ${
-                  historyViewMode === 'list'
-                    ? 'bg-white dark:bg-navy-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-                title="Tampilan Tabel / Daftar"
-              >
-                <List className="w-4 h-4" />
-                <span className="hidden sm:inline">Daftar</span>
-              </button>
-              <button
-                onClick={() => setHistoryViewMode('grid')}
-                className={`p-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1 ${
-                  historyViewMode === 'grid'
-                    ? 'bg-white dark:bg-navy-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-                title="Tampilan Kalender / Kartu"
-              >
-                <Grid className="w-4 h-4" />
-                <span className="hidden sm:inline">Kalender</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* List View */}
-        {historyViewMode === 'list' && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 dark:border-navy-800 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-                  <th className="py-3 px-4">Hari & Tanggal</th>
-                  <th className="py-3 px-4">Jam Tidur → Bangun</th>
-                  <th className="py-3 px-4">Durasi & Status</th>
-                  <th className="py-3 px-4">Kualitas / Mood</th>
-                  <th className="py-3 px-4">Catatan Faktor</th>
-                  <th className="py-3 px-4 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-navy-800">
-                {sleepHistory.slice().reverse().map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-navy-800/40 transition-colors">
-                    
-                    {/* Hari & Tanggal */}
-                    <td className="py-3.5 px-4">
-                      <div className="font-bold text-slate-900 dark:text-white">
-                        {item.dayName}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {item.date}
-                      </div>
-                    </td>
-
-                    {/* Jam Tidur -> Bangun */}
-                    <td className="py-3.5 px-4 font-mono font-medium text-slate-800 dark:text-slate-200">
-                      {item.sleepTime} → {item.wakeTime}
-                    </td>
-
-                    {/* Durasi & Status (FEATURE 2) */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 dark:text-white">
-                          {item.duration} Jam
-                        </span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          item.status === 'Cukup' || item.duration >= 5
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                            : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                        }`}>
-                          {item.status || (item.duration >= 5 ? 'Cukup' : 'Kurang')}
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Mood & Rating (FEATURE 5) */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-base">
-                          {item.mood === 'segar' && '😄'}
-                          {item.mood === 'biasa' && '😐'}
-                          {item.mood === 'lelah' && '😫'}
-                        </span>
-                        <span className="text-slate-700 dark:text-slate-300 capitalize text-xs">
-                          {item.mood || 'Segar'}
-                        </span>
-                        <span className="text-amber-500 font-bold ml-1 text-xs">
-                          ({item.rating || 4}★)
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Catatan (FEATURE 9) */}
-                    <td className="py-3.5 px-4 max-w-xs truncate text-slate-600 dark:text-slate-400 text-xs">
-                      {item.note ? `"${item.note}"` : <span className="text-slate-300 dark:text-slate-600 italic">-</span>}
-                    </td>
-
-                    {/* Aksi Delete */}
-                    <td className="py-3.5 px-4 text-right">
-                      <button
-                        onClick={() => deleteSleepLog(item.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-                        title="Hapus Catatan"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* Grid / Calendar View */}
-        {historyViewMode === 'grid' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {sleepHistory.slice().reverse().map((item) => (
-              <div 
-                key={item.id}
-                className="p-5 rounded-[24px] bg-slate-50 dark:bg-navy-800/80 border border-slate-200/80 dark:border-navy-700 space-y-3 relative group"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h5 className="font-bold text-sm text-slate-900 dark:text-white">{item.dayName}</h5>
-                    <span className="text-[11px] text-slate-400">{item.date}</span>
-                  </div>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                    item.duration >= 5
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                  }`}>
-                    {item.duration >= 5 ? 'Cukup' : 'Kurang'}
-                  </span>
-                </div>
-
-                <div className="bg-white dark:bg-navy-900 rounded-xl p-3 flex items-center justify-between font-mono text-xs text-slate-800 dark:text-slate-200">
-                  <span>Tidur: {item.sleepTime}</span>
-                  <span>Bangun: {item.wakeTime}</span>
-                </div>
-
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <div className="flex items-center gap-1 font-bold text-slate-800 dark:text-white">
-                    <Clock className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>{item.duration} Jam</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                    <span>{item.mood === 'segar' ? '😄' : item.mood === 'biasa' ? '😐' : '😫'}</span>
-                    <span className="text-amber-500 font-bold">({item.rating || 4}★)</span>
-                  </div>
-                </div>
-
-                {item.note && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 italic bg-slate-100/70 dark:bg-navy-900/60 p-2.5 rounded-xl border border-slate-200/40 dark:border-navy-700 line-clamp-2">
-                    "{item.note}"
-                  </p>
-                )}
-
-                <button
-                  onClick={() => deleteSleepLog(item.id)}
-                  className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 p-1 rounded-lg text-slate-400 hover:text-red-500 transition-opacity"
-                  title="Hapus"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
       </div>
 
       {/* ========================================================================= */}

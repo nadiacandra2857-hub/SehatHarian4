@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Flame, Heart, DollarSign, Tag, Check } from 'lucide-react';
+import { ArrowLeft, Flame, Heart, Check } from 'lucide-react';
 import { useHealthData } from '../../context/HealthDataContext';
 
 const RecipeDetailModal = ({ recipe, onClose }) => {
@@ -8,18 +8,6 @@ const RecipeDetailModal = ({ recipe, onClose }) => {
   if (!recipe) return null;
 
   const isFav = isFavoriteRecipe(recipe.id);
-
-  const getCostBadgeClass = (category) => {
-    switch (category) {
-      case 'hemat':
-        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700';
-      case 'premium':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-300 dark:border-purple-700';
-      case 'sedang':
-      default:
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-300 dark:border-amber-700';
-    }
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
@@ -74,14 +62,6 @@ const RecipeDetailModal = ({ recipe, onClose }) => {
                 <Flame className="w-3.5 h-3.5" />
                 {recipe.calories} kkal / porsi
               </span>
-              
-              {/* Cost Category & Range */}
-              {recipe.costPerServing && (
-                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${getCostBadgeClass(recipe.costCategory)}`}>
-                  <Tag className="w-3.5 h-3.5" />
-                  {recipe.costPerServing} • {recipe.costTier || 'Sedang'}
-                </span>
-              )}
 
               {/* Age group badge */}
               <span className="px-3 py-1 rounded-full text-xs font-medium bg-lime-100 dark:bg-lime-950/40 text-lime-700 dark:text-lime-300 uppercase tracking-wider">

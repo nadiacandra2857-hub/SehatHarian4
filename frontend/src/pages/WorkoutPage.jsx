@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Play, Sparkles, CheckCircle, Flame, Dumbbell } from 'lucide-react';
+import { Play, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { fetchWorkouts, fetchWorkoutCategories, WORKOUT_CATEGORIES_DATA, WORKOUTS_DATA } from '../services/api';
+import { 
+  fetchWorkouts, 
+  fetchWorkoutCategories, 
+  getStoredWorkouts, 
+  WORKOUT_CATEGORIES_DATA, 
+  WORKOUTS_DATA,
+  getBannerInfo,
+  getCategoryBannerImage
+} from '../services/api';
 import VideoWorkoutModal from '../components/common/VideoWorkoutModal';
 
 const WorkoutPage = () => {
@@ -23,7 +31,7 @@ const WorkoutPage = () => {
   };
 
   const [categories, setCategories] = useState(WORKOUT_CATEGORIES_DATA);
-  const [exercises, setExercises] = useState(WORKOUTS_DATA);
+  const [exercises, setExercises] = useState(() => getStoredWorkouts());
   const [activeCategory, setActiveCategory] = useState(getDefaultCategory());
   const [activeExercise, setActiveExercise] = useState(null);
 
@@ -69,85 +77,72 @@ const WorkoutPage = () => {
         />
       </div>
 
-      {/* 2. Category Cards / Tabs (Dynamically rendered including newly added custom types!) */}
+      {/* 2. Category Cards / Tabs (Desain Banner Kecil dengan foto lansia, DalamRumah, LuarRumah) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {categories.map((cat) => {
           const catId = cat.slug || cat.id;
           const isSelected = activeCategory === catId;
           const isRecommended = recommendedCategory === catId;
+          const bannerInfo = getBannerInfo(cat);
+          const bannerImage = getCategoryBannerImage(cat);
 
           return (
             <div
               key={catId}
               onClick={() => setActiveCategory(catId)}
-              className={`relative cursor-pointer overflow-hidden rounded-[26px] p-5 flex items-center justify-between transition-all duration-300 shadow-md ${
+              className={`group relative cursor-pointer overflow-hidden rounded-[28px] sm:rounded-[32px] p-5 sm:p-6 min-h-[145px] sm:min-h-[160px] flex items-center justify-between transition-all duration-300 shadow-md bg-[#bef264] text-slate-950 ${
                 isSelected 
-                  ? 'bg-lime-400 text-slate-950 ring-4 ring-lime-500/40 scale-[1.02] shadow-xl' 
-                  : 'bg-lime-200/70 hover:bg-lime-300/80 text-slate-900 dark:bg-navy-900 dark:text-white dark:hover:bg-navy-800'
+                  ? 'ring-4 ring-slate-950/40 scale-[1.02] shadow-xl' 
+                  : 'opacity-95 hover:opacity-100 hover:scale-[1.01] hover:shadow-lg'
               }`}
             >
-              <div>
+              <div className="relative z-10 select-none flex flex-col justify-center max-w-[55%]">
                 {isRecommended && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-slate-950 text-white dark:bg-lime-400 dark:text-slate-950 px-2 py-0.5 rounded-full mb-1">
-                    <Sparkles className="w-2.5 h-2.5" />
-                    Rekomendasi untukmu
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-slate-950 text-white px-2.5 py-0.5 rounded-full mb-1.5 w-fit shadow-sm">
+                    <Sparkles className="w-2.5 h-2.5 text-lime-400" />
+                    Rekomendasi
                   </span>
                 )}
                 {!cat.isDefault && (
-                  <span className="inline-block text-[9px] font-extrabold uppercase bg-emerald-600 text-white px-2 py-0.5 rounded-full mb-1">
+                  <span className="inline-block text-[9px] font-extrabold uppercase bg-emerald-700 text-white px-2 py-0.5 rounded-full mb-1 w-fit">
                     Kategori Baru
                   </span>
                 )}
-                <h3 className="font-gliker text-lg font-black tracking-tight leading-snug">
-                  {cat.cardTitle || cat.name}
-                </h3>
-                <p className="text-[11px] opacity-80 mt-0.5">
-                  {cat.description || (catId === 'khusus_lansia' ? 'Gerakan Sendi Lembut' : 'Latihan Kardio & Beban')}
-                </p>
+                <div className="font-gliker font-black leading-[1.08] tracking-tight text-slate-950">
+                  <span className="text-xl sm:text-2xl lg:text-[28px] block">
+                    {bannerInfo.top}
+                  </span>
+                  <span className="text-xl sm:text-2xl lg:text-[28px] text-[#ea580c] block drop-shadow-sm">
+                    {bannerInfo.highlight}
+                  </span>
+                  {bannerInfo.bottom && (
+                    <span className="text-xl sm:text-2xl lg:text-[28px] block">
+                      {bannerInfo.bottom}
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <img 
-                src={cat.image || cat.img || '/assets/dashboard/work1.png'} 
-                alt={cat.name || cat.title} 
-                className="w-16 h-16 object-contain drop-shadow" 
-              />
+              {/* Right Side Photo with seamless gradient fade into lime background */}
+              <div className="absolute right-0 top-0 bottom-0 w-[55%] sm:w-[50%] overflow-hidden pointer-events-none">
+                <img 
+                  src={bannerImage} 
+                  alt={cat.name || cat.title} 
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" 
+                />
+                <div 
+                  className="absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(to right, #bef264 0%, rgba(190, 242, 100, 0.8) 25%, rgba(190, 242, 100, 0.15) 65%, transparent 100%)'
+                  }}
+                />
+              </div>
             </div>
           );
         })}
       </div>
 
-      {/* 3. Daily Workout Challenge banner */}
-      <div className="bg-white dark:bg-navy-900 rounded-[28px] p-5 sm:p-6 shadow-sm border border-slate-200/70 dark:border-navy-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-lime-100 dark:bg-lime-950/40 text-lime-600 dark:text-lime-400 flex items-center justify-center shrink-0">
-            <Dumbbell className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-[10px] font-bold text-lime-600 dark:text-lime-400 uppercase tracking-wider">
-              Tantangan Harian Aktif
-            </span>
-            <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
-              Selesaikan 1 sesi workout ({activeCategory === 'khusus_lansia' ? 'Peregangan Lansia' : 'Latihan Terukur'})
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Video akan terkunci hingga timer habis untuk memastikan gerakan dilakukan optimal.
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => {
-            if (filteredExercises.length > 0) {
-              setActiveExercise(filteredExercises[0]);
-            }
-          }}
-          className="px-6 py-3 rounded-full font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white dark:bg-lime-500 dark:hover:bg-lime-400 dark:text-slate-950 transition-all shadow-md shrink-0"
-        >
-          Mulai Tantangan Sekarang
-        </button>
-      </div>
-
-      {/* 4. Grid of Exercise Cards */}
+      {/* 3. Grid of Exercise Cards */}
       <div>
         <h2 className="font-gliker text-2xl font-bold text-slate-900 dark:text-white mb-4">
           Daftar Gerakan ({filteredExercises.length})
