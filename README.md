@@ -16,11 +16,15 @@ Sesuai dokumen spesifikasi `ALUR_WEBSITE_SEHATHARIAN.docx` dan desain visual `Re
    - **Segmentasi Pengguna**: Pekerja di luar rumah, pekerja di dalam rumah (WFH), dewasa, dan lansia.
    - Auto-redirect ke Dashboard jika pengguna sudah masuk.
 
-2. **Sign Up Page (`/signup`)**:
-   - Layout split kartu dengan visual pelari di taman (`gambar1.jpg`).
-   - Validasi: Username unik (3–20 karakter), email valid, password (min 8 karakter) dengan tombol show/hide, dan konfirmasi password.
-   - **Penentuan Golongan Usia Otomatis**: Berdasarkan tanggal lahir (Lansia ≥ 60 tahun, Dewasa < 60 tahun).
-   - Pilihan Golongan Kesibukan (*Di Luar Rumah* vs *Di Dalam Rumah*).
+2. **Sign Up & Onboarding Survey Page (`/signup` & `/onboarding`)**:
+   - Layout split kartu modern dengan visual pelari di taman (`gambar1.jpg`).
+   - Validasi akun: Username unik (3–20 karakter), email valid, password (min 8 karakter) dengan tombol show/hide, dan konfirmasi password.
+   - **Slide Pertanyaan Penyesuaian Aplikasi (Khusus Pengguna Baru)**:
+     - **Slide 1 (Profil Fisik & Biometrik)**: Usia (penentu otomatis Lansia ≥ 60 th / Dewasa < 60 th), Jenis Kelamin (Laki-laki / Perempuan), Tinggi Badan (cm), Berat Badan (kg), kalkulasi real-time indeks BMI dan target air minum ideal harian (BB × 35 ml).
+     - **Slide 2 (Tingkat Aktivitas Harian)**: 4 pilihan (*Sedentari, Ringan, Sedang, Sangat Aktif*).
+     - **Slide 3 (Waktu Luang Harian)**: 4 pilihan (*< 15 Menit, 15–30 Menit, 30–60 Menit, > 60 Menit*).
+     - **Slide 4 (Preferensi Tempat Aktivitas)**: Pilihan komparatif *Indoor (Di Dalam Rumah)* vs *Outdoor (Di Luar Rumah)* yang otomatis menyelaraskan tab rekomendasi workout Dashboard.
+     - **Slide 5 (Rangkuman Personalisasi)**: Pratinjau rencana sehat, target air harian, rekomendasi menu kalori, efek konfeti selebrasi, dan auto-login langsung ke Dashboard.
 
 3. **Login Page (`/login`)**:
    - Layout split modern sesuai referensi `Login.png`.

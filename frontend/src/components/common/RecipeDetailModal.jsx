@@ -1,8 +1,25 @@
 import React from 'react';
-import { ArrowLeft, Flame, Clock, Users } from 'lucide-react';
+import { ArrowLeft, Flame, Heart, DollarSign, Tag, Check } from 'lucide-react';
+import { useHealthData } from '../../context/HealthDataContext';
 
 const RecipeDetailModal = ({ recipe, onClose }) => {
+  const { isFavoriteRecipe, toggleFavoriteRecipe } = useHealthData();
+
   if (!recipe) return null;
+
+  const isFav = isFavoriteRecipe(recipe.id);
+
+  const getCostBadgeClass = (category) => {
+    switch (category) {
+      case 'hemat':
+        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700';
+      case 'premium':
+        return 'bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-300 dark:border-purple-700';
+      case 'sedang':
+      default:
+        return 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-300 dark:border-amber-700';
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
@@ -10,15 +27,29 @@ const RecipeDetailModal = ({ recipe, onClose }) => {
         className="bg-white dark:bg-navy-900 rounded-[32px] max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 dark:border-navy-800 relative max-h-[90vh] overflow-y-auto no-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Back button top left per docx */}
-        <button
-          onClick={onClose}
-          className="inline-flex items-center gap-1.5 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-600 dark:text-slate-300 transition-colors mb-4"
-          title="Tutup dan kembali"
-        >
-          <ArrowLeft className="w-5 h-5" />
-          <span className="text-xs font-semibold">Kembali ke Daftar Resep</span>
-        </button>
+        {/* Top bar with Back button & Favorite button */}
+        <div className="flex items-center justify-between mb-4">
+          <button
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-600 dark:text-slate-300 transition-colors"
+            title="Tutup dan kembali"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-xs font-semibold">Kembali ke Daftar Resep</span>
+          </button>
+
+          <button
+            onClick={() => toggleFavoriteRecipe(recipe.id)}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm ${
+              isFav
+                ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+                : 'bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+            <span>{isFav ? 'Resep Favorit' : 'Simpan Resep'}</span>
+          </button>
+        </div>
 
         {/* Top Header with circular image & title */}
         <div className="flex flex-col sm:flex-row items-center gap-6 mb-6">
@@ -32,16 +63,27 @@ const RecipeDetailModal = ({ recipe, onClose }) => {
           <div className="text-center sm:text-left space-y-2">
             <h3 className="font-gliker text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
               <span>{recipe.firstName} </span>
-              <span className="text-[#a0522d]">{recipe.lastName}</span>
+              <span className="text-[#a0522d] dark:text-[#cd853f]">{recipe.lastName}</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               {recipe.description}
             </p>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+              {/* Calories */}
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300">
                 <Flame className="w-3.5 h-3.5" />
                 {recipe.calories} kkal / porsi
               </span>
+              
+              {/* Cost Category & Range */}
+              {recipe.costPerServing && (
+                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${getCostBadgeClass(recipe.costCategory)}`}>
+                  <Tag className="w-3.5 h-3.5" />
+                  {recipe.costPerServing} • {recipe.costTier || 'Sedang'}
+                </span>
+              )}
+
+              {/* Age group badge */}
               <span className="px-3 py-1 rounded-full text-xs font-medium bg-lime-100 dark:bg-lime-950/40 text-lime-700 dark:text-lime-300 uppercase tracking-wider">
                 {recipe.ageGroup}
               </span>

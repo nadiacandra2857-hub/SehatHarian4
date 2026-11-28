@@ -34,6 +34,23 @@ if ($env:JAVA_HOME) {
 # Set MAVEN_BASEDIR agar Maven tidak mencari direktori root C:\
 $env:MAVEN_BASEDIR = $backendDir
 
+# Periksa & bersihkan port 8080 jika ada proses Spring Boot lama yang menggantung
+$portCheck = Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue
+if ($portCheck) {
+    $stalePids = $portCheck.OwningProcess | Select-Object -Unique
+    foreach ($p in $stalePids) {
+        Write-Host "[CLEANUP] Menghentikan proses lama di port 8080 (PID: $p)..." -ForegroundColor Yellow
+        Stop-Process -Id $p -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Seconds 1
+}
+
+# Hapus file trace jika ada
+$traceDb = Join-Path $backendDir "data\sehathariandb.trace.db"
+if (Test-Path $traceDb) {
+    Remove-Item $traceDb -Force -ErrorAction SilentlyContinue
+}
+
 $toolsDir = Join-Path $backendDir ".tools"
 $mavenHome = Join-Path $toolsDir "apache-maven-3.9.9"
 $localMvn = Join-Path $mavenHome "bin\mvn.cmd"

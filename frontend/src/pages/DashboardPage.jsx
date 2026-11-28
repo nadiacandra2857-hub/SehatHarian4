@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
   Check, 
@@ -270,7 +270,7 @@ const DashboardPage = () => {
 
           {/* Card 3: Kadar Air */}
           <div 
-            onClick={() => navigate('/jadwal-tidur')}
+            onClick={() => navigate('/target-minum')}
             className="cursor-pointer group relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-[#0284c7] to-[#0369a1] text-white shadow-md hover:shadow-xl hover:scale-[1.02] transition-all"
           >
             <div className="flex items-start justify-between">

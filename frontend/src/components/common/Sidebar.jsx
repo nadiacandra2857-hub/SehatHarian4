@@ -1,10 +1,13 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { Home, Dumbbell, UtensilsCrossed, Moon, ShieldCheck, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { Home, Dumbbell, UtensilsCrossed, Moon, Droplet, ShieldCheck, Sparkles, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import LogoutConfirmModal from './LogoutConfirmModal';
 
 const Sidebar = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, logout } = useAuth();
+  const navigate = useNavigate();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const isAdmin = currentUser?.role === 'admin';
 
   const navItems = [
@@ -12,6 +15,7 @@ const Sidebar = () => {
     { to: '/workout', label: 'Workout', icon: Dumbbell },
     { to: '/resep-sehat', label: 'Resep Sehat', icon: UtensilsCrossed },
     { to: '/jadwal-tidur', label: 'Jadwal Tidur', icon: Moon },
+    { to: '/target-minum', label: 'Target Minum', icon: Droplet },
   ];
 
   if (isAdmin) {
@@ -22,6 +26,12 @@ const Sidebar = () => {
       badge: 'ADMIN',
     });
   }
+
+  const handleConfirmLogout = () => {
+    setShowLogoutModal(false);
+    logout();
+    navigate('/login');
+  };
 
   return (
     <aside className="w-64 min-w-[16rem] bg-gradient-to-b from-[#0f1d31] via-[#13253e] to-[#182f4d] text-white flex flex-col justify-between p-6 shadow-2xl relative select-none">
@@ -78,18 +88,36 @@ const Sidebar = () => {
         </nav>
       </div>
 
-      {/* Sidebar bottom indicator */}
-      <div className="bg-white/5 rounded-2xl p-4 border border-white/10 text-xs text-slate-300 space-y-1">
-        <div className="flex items-center justify-between">
-          <p className="font-semibold text-lime-400">Kebiasaan Harian</p>
-          {isAdmin && (
-            <span className="text-[9px] font-bold text-amber-300 uppercase">Mode Admin</span>
-          )}
+      {/* Sidebar bottom indicator & Logout */}
+      <div className="space-y-3 pt-4">
+        <div className="bg-white/5 rounded-2xl p-4 border border-white/10 text-xs text-slate-300 space-y-1">
+          <div className="flex items-center justify-between">
+            <p className="font-semibold text-lime-400">Kebiasaan Harian</p>
+            {isAdmin && (
+              <span className="text-[9px] font-bold text-amber-300 uppercase">Mode Admin</span>
+            )}
+          </div>
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Konsistensi kecil setiap hari membangun tubuh yang prima dan sehat.
+          </p>
         </div>
-        <p className="text-[11px] text-slate-300 leading-relaxed">
-          Konsistensi kecil setiap hari membangun tubuh yang prima dan sehat.
-        </p>
+
+        <button
+          onClick={() => setShowLogoutModal(true)}
+          className="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-medium text-sm text-red-300 hover:text-white hover:bg-red-500/20 border border-red-500/20 transition-all duration-200 group"
+          title="Keluar dari Akun"
+        >
+          <LogOut className="w-5 h-5 text-red-400 group-hover:text-red-300 transition-transform group-hover:-translate-x-1" />
+          <span className="font-semibold tracking-wide">Keluar</span>
+        </button>
       </div>
+
+      {/* Logout Confirmation Modal */}
+      <LogoutConfirmModal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </aside>
   );
 };

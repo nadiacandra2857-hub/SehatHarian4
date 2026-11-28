@@ -43,11 +43,21 @@ export const DEFAULT_USER = {
   username: 'Nadia Candra',
   email: 'nadia.candra@example.com',
   birthDate: '1998-05-15',
+  age: 28,
+  gender: 'perempuan',
+  weight: 56,
+  height: 165,
+  activityLevel: 'moderate', // 'sedentary' | 'light' | 'moderate' | 'very_active'
+  freeTimePerDay: '15-30m', // '<15m' | '15-30m' | '30-60m' | '>60m'
+  preferredLocation: 'outdoor', // 'indoor' | 'outdoor'
   ageGroup: 'dewasa', // 'dewasa' | 'lansia' (computed from birthDate >= 60 yrs)
   activityGroup: 'luar_rumah', // 'luar_rumah' | 'dalam_rumah'
+  recommendedWaterMl: 1960,
+  bmi: '20.6',
   avatar: '/assets/gambar1.jpg',
   theme: 'light',
   role: 'admin', // Hak Admin penuh
+  onboardingCompleted: true,
   joinedDate: '2026-08-25',
 };
 
@@ -56,11 +66,21 @@ export const ADMIN_USER = {
   username: 'Admin SehatHarian',
   email: 'admin@sehatharian.com',
   birthDate: '1995-01-01',
+  age: 31,
+  gender: 'laki-laki',
+  weight: 70,
+  height: 175,
+  activityLevel: 'moderate',
+  freeTimePerDay: '30-60m',
+  preferredLocation: 'outdoor',
   ageGroup: 'dewasa',
   activityGroup: 'luar_rumah',
+  recommendedWaterMl: 2450,
+  bmi: '22.9',
   avatar: '/assets/gambar1.jpg',
   theme: 'light',
   role: 'admin',
+  onboardingCompleted: true,
   joinedDate: '2026-01-01',
 };
 
@@ -125,6 +145,9 @@ export const RECIPES_DATA = [
     calories: 420,
     ageGroup: 'dewasa',
     activityGroup: 'luar_rumah',
+    costCategory: 'sedang',
+    costTier: 'Sedang',
+    costPerServing: 'Rp 22.000',
     description: 'Kombinasi kaya serat, vitamin, dan protein nabati yang memberi rasa kenyang stabil.',
     ingredients: [
       '1 porsi nasi putih hangat (±150 g)',
@@ -157,6 +180,9 @@ export const RECIPES_DATA = [
     calories: 360,
     ageGroup: 'dewasa',
     activityGroup: 'luar_rumah',
+    costCategory: 'premium',
+    costTier: 'Premium',
+    costPerServing: 'Rp 45.000',
     description: 'Perpaduan segar sayuran renyah dan buncis dengan aroma gurih memikat.',
     ingredients: [
       '100 g buncis segar (baby beans), potong ±5 cm',
@@ -187,6 +213,9 @@ export const RECIPES_DATA = [
     calories: 310,
     ageGroup: 'lansia',
     activityGroup: 'dalam_rumah',
+    costCategory: 'hemat',
+    costTier: 'Hemat',
+    costPerServing: 'Rp 14.000',
     description: 'Salad mediterania segar ramah pencernaan dan tinggi antioksidan alami.',
     ingredients: [
       '1 buah mentimun jepang, potong dadu tebal',
@@ -216,6 +245,9 @@ export const RECIPES_DATA = [
     calories: 480,
     ageGroup: 'dewasa',
     activityGroup: 'dalam_rumah',
+    costCategory: 'sedang',
+    costTier: 'Sedang',
+    costPerServing: 'Rp 25.000',
     description: 'Dada ayam bakar juicy dengan brokoli tumis gurih dan nasi hangat.',
     ingredients: [
       '200 g dada ayam fillet tanpa kulit',
@@ -243,6 +275,9 @@ export const RECIPES_DATA = [
     calories: 340,
     ageGroup: 'dewasa',
     activityGroup: 'luar_rumah',
+    costCategory: 'hemat',
+    costTier: 'Hemat',
+    costPerServing: 'Rp 12.000',
     description: 'Roti gandum renyah dengan alpukat lembut dan poached egg lumer.',
     ingredients: [
       '1 butir telur ayam segar',
@@ -270,6 +305,9 @@ export const RECIPES_DATA = [
     calories: 390,
     ageGroup: 'dewasa',
     activityGroup: 'dalam_rumah',
+    costCategory: 'sedang',
+    costTier: 'Sedang',
+    costPerServing: 'Rp 20.000',
     description: 'Tumisan daging asap lembut kaya paprika, kale, dan telur mata sapi setengah matang.',
     ingredients: [
       '2 butir telur ayam',
@@ -297,6 +335,9 @@ export const RECIPES_DATA = [
     calories: 440,
     ageGroup: 'lansia',
     activityGroup: 'luar_rumah',
+    costCategory: 'sedang',
+    costTier: 'Sedang',
+    costPerServing: 'Rp 24.000',
     description: 'Tumis warna-warni dada ayam, kubis brussel, wortel, dan kentang baby lembut.',
     ingredients: [
       '250 g dada ayam fillet, potong dadu 2 cm',
@@ -323,6 +364,9 @@ export const RECIPES_DATA = [
     calories: 380,
     ageGroup: 'lansia',
     activityGroup: 'dalam_rumah',
+    costCategory: 'hemat',
+    costTier: 'Hemat',
+    costPerServing: 'Rp 13.000',
     description: 'Sarapan manis bernutrisi tinggi dengan aneka buah berry segar dan madu murni.',
     ingredients: [
       '4 lembar roti tawar tebal gandum',

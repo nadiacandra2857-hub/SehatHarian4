@@ -19,7 +19,7 @@ VALUES (
     '/assets/gambar1.jpg',
     'light',
     'admin'
-) ON CONFLICT (email) DO NOTHING;
+);
 
 -- Workout Categories Table
 CREATE TABLE IF NOT EXISTS workout_category (
@@ -38,5 +38,4 @@ INSERT INTO workout_category (id, slug, name, card_title, description, image_url
 VALUES
 ('cat_dr', 'didalam_rumah', 'Didalam Rumah', 'WORKOUT Didalam RUMAH', 'Latihan Kardio & Beban', '/assets/dashboard/work1.png', TRUE),
 ('cat_lr', 'diluar_rumah', 'Diluar Rumah', 'WORKOUT Diluar RUMAH', 'Latihan Kardio & Paru-paru', '/assets/dashboard/work2.png', TRUE),
-('cat_ls', 'khusus_lansia', 'Khusus Lansia', 'WORKOUT Khusus LANSIA', 'Gerakan Sendi Lembut', '/assets/dashboard/work3.png', TRUE)
-ON CONFLICT (slug) DO NOTHING;
+('cat_ls', 'khusus_lansia', 'Khusus Lansia', 'WORKOUT Khusus LANSIA', 'Gerakan Sendi Lembut', '/assets/dashboard/work3.png', TRUE);
