@@ -1,0 +1,31 @@
+# Maven Target & Build Outputs
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Local Tools & Dependencies
+.tools/
+
+# Embedded Database Files (H2)
+data/*.db
+data/*.mv.db
+data/*.trace.db
+
+# Logs
+*.log
+logs/
+
+# IDE & Editor Configs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS Files
+.DS_Store
+Thumbs.db
