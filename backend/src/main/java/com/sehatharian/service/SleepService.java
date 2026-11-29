@@ -23,8 +23,8 @@ public class SleepService {
     public SleepSchedule getSchedule(String userId) {
         return sleepScheduleRepository.findByUserId(userId)
                 .orElseGet(() -> {
-                    User user = userRepository.findById(userId).orElse(null);
-                    if (user == null) return null;
+                    User user = userRepository.findById(userId)
+                            .orElseThrow(() -> new RuntimeException("Pengguna tidak ditemukan: " + userId));
                     SleepSchedule defaultSchedule = SleepSchedule.builder()
                             .id("slp_" + UUID.randomUUID().toString().substring(0, 8))
                             .user(user)

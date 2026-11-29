@@ -1,6 +1,10 @@
 package com.sehatharian.controller;
 
-import com.sehatharian.dto.AdminDtos.*;
+import com.sehatharian.dto.AdminDtos.RecipeRequest;
+import com.sehatharian.dto.AdminDtos.UpdateRoleRequest;
+import com.sehatharian.dto.AdminDtos.UserSummaryDto;
+import com.sehatharian.dto.AdminDtos.WorkoutCategoryRequest;
+import com.sehatharian.dto.AdminDtos.WorkoutMovementRequest;
 import com.sehatharian.entity.RecipeMaster;
 import com.sehatharian.entity.User;
 import com.sehatharian.entity.WorkoutCategory;
@@ -14,8 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -92,12 +96,12 @@ public class AdminController {
     }
 
     @DeleteMapping("/recipes/{id}")
-    public ResponseEntity<?> deleteRecipe(@PathVariable String id) {
+    public ResponseEntity<Map<String, String>> deleteRecipe(@PathVariable String id) {
         if (!recipeRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
         recipeRepository.deleteById(id);
-        return ResponseEntity.ok().body("{\"message\":\"Resep berhasil dihapus\"}");
+        return ResponseEntity.ok(Map.of("message", "Resep berhasil dihapus"));
     }
 
     // ==========================================
@@ -150,12 +154,12 @@ public class AdminController {
     }
 
     @DeleteMapping("/workouts/{id}")
-    public ResponseEntity<?> deleteWorkout(@PathVariable String id) {
+    public ResponseEntity<Map<String, String>> deleteWorkout(@PathVariable String id) {
         if (!workoutRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
         workoutRepository.deleteById(id);
-        return ResponseEntity.ok().body("{\"message\":\"Gerakan workout berhasil dihapus\"}");
+        return ResponseEntity.ok(Map.of("message", "Gerakan workout berhasil dihapus"));
     }
 
     // ==========================================
@@ -204,7 +208,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/workout-categories/{id}")
-    public ResponseEntity<?> deleteWorkoutCategory(@PathVariable String id) {
+    public ResponseEntity<Map<String, String>> deleteWorkoutCategory(@PathVariable String id) {
         WorkoutCategory category = workoutCategoryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Jenis workout tidak ditemukan: " + id));
 
@@ -213,7 +217,7 @@ public class AdminController {
         }
 
         workoutCategoryRepository.delete(category);
-        return ResponseEntity.ok().body("{\"message\":\"Jenis workout berhasil dihapus\"}");
+        return ResponseEntity.ok(Map.of("message", "Jenis workout berhasil dihapus"));
     }
 
     // ==========================================
@@ -234,7 +238,7 @@ public class AdminController {
                         u.getRole() != null ? u.getRole() : "user",
                         u.getCreatedAt()
                 ))
-                .collect(Collectors.toList());
+                .toList();
 
         return ResponseEntity.ok(users);
     }
