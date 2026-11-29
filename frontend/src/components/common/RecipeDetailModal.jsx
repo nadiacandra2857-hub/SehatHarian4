@@ -8,6 +8,12 @@ const RecipeDetailModal = ({ recipe, onClose }) => {
   if (!recipe) return null;
 
   const isFav = isFavoriteRecipe(recipe.id);
+  const ingredientsList = Array.isArray(recipe.ingredients) 
+    ? recipe.ingredients 
+    : (typeof recipe.ingredients === 'string' ? recipe.ingredients.split('\n').filter(Boolean) : []);
+  const instructionsList = Array.isArray(recipe.instructions) 
+    ? recipe.instructions 
+    : (typeof recipe.instructions === 'string' ? recipe.instructions.split('\n').filter(Boolean) : []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
@@ -77,7 +83,7 @@ const RecipeDetailModal = ({ recipe, onClose }) => {
             Bahan-bahan:
           </h4>
           <ul className="space-y-1.5 text-xs text-slate-800 dark:text-slate-200 list-disc list-inside">
-            {recipe.ingredients.map((item, idx) => (
+            {ingredientsList.map((item, idx) => (
               <li key={idx} className="leading-relaxed">
                 {item}
               </li>
@@ -91,7 +97,7 @@ const RecipeDetailModal = ({ recipe, onClose }) => {
             Cara Pembuatan:
           </h4>
           <ol className="space-y-2 text-xs text-slate-800 dark:text-slate-200 list-decimal list-inside">
-            {recipe.instructions.map((step, idx) => (
+            {instructionsList.map((step, idx) => (
               <li key={idx} className="leading-relaxed">
                 {step}
               </li>

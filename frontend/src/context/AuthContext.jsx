@@ -113,6 +113,7 @@ export const AuthProvider = ({ children }) => {
     activityLevel,
     freeTimePerDay,
     preferredLocation,
+    challengeDay = 90,
     autoLogin = false
   }) => {
     if (!username || username.trim().length < 3 || username.trim().length > 20) {
@@ -175,6 +176,8 @@ export const AuthProvider = ({ children }) => {
       activityLevel: activityLevel || 'moderate',
       freeTimePerDay: freeTimePerDay || '15-30m',
       preferredLocation: preferredLocation || (finalActivityGroup === 'dalam_rumah' ? 'indoor' : 'outdoor'),
+      challengeDay: challengeDay ? Number(challengeDay) : 90,
+      attendanceRate: 100,
       ageGroup,
       activityGroup: finalActivityGroup,
       recommendedWaterMl: recommendedWater,
@@ -188,6 +191,8 @@ export const AuthProvider = ({ children }) => {
 
     usersList.push(newUser);
     localStorage.setItem('sehatharian_registered_users', JSON.stringify(usersList));
+    localStorage.setItem('sehatharian_challenge_day', (Number(newUser.challengeDay) || 90).toString());
+    localStorage.setItem('sehatharian_attendance_rate', '100');
 
     if (autoLogin) {
       setCurrentUser(newUser);
@@ -224,6 +229,11 @@ export const AuthProvider = ({ children }) => {
 
       if (updates.preferredLocation) {
         updated.activityGroup = updates.preferredLocation === 'indoor' ? 'dalam_rumah' : 'luar_rumah';
+      }
+
+      if (updates.challengeDay) {
+        updated.challengeDay = Number(updates.challengeDay);
+        localStorage.setItem('sehatharian_challenge_day', updated.challengeDay.toString());
       }
 
       return updated;

@@ -23,17 +23,17 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <ThemeProvider>
-          <AuthProvider>
-            <NotificationProvider>
-              <HealthDataProvider>
-                <ErrorBoundary>
+        <ErrorBoundary>
+          <ThemeProvider>
+            <AuthProvider>
+              <NotificationProvider>
+                <HealthDataProvider>
                   <App />
-                </ErrorBoundary>
-              </HealthDataProvider>
-            </NotificationProvider>
-          </AuthProvider>
-        </ThemeProvider>
+                </HealthDataProvider>
+              </NotificationProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </ErrorBoundary>
       </BrowserRouter>
     </QueryClientProvider>
   </React.StrictMode>,

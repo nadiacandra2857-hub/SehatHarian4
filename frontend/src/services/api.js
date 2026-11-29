@@ -183,25 +183,28 @@ export const RECIPES_DATA = [
     costCategory: 'premium',
     costTier: 'Premium',
     costPerServing: 'Rp 45.000',
-    description: 'Perpaduan segar sayuran renyah dan buncis dengan aroma gurih memikat.',
+    description: 'Perpaduan segar sayuran renyah, asparagus, stroberi segar, dan gurihnya prosciutto berkualitas.',
     ingredients: [
-      '100 g buncis segar (baby beans), potong ±5 cm',
-      '1 genggam selada romaine atau selada keriting',
-      '1 genggam arugula atau baby spinach',
-      '60 g prosciutto atau smoked beef iris tipis',
-      '1 butir telur ayam (opsional)',
-      '1 buah jeruk nipis atau lemon, potong baji',
-      '1½ sdm minyak zaitun extra virgin',
-      '1 sdt cuka apel atau perasan lemon',
-      'Garam laut dan lada hitam'
+      '100 g campuran daun salad (arugula, bayam muda, selada merah)',
+      '6 batang asparagus',
+      '6 buah stroberi segar',
+      '4 lembar prosciutto (bisa diganti smoked beef atau beef bacon)',
+      '50 g keju feta atau ricotta, remukkan',
+      '3 sdm kacang polong hijau (green peas)',
+      '1 buah jeruk nipis, iris tipis',
+      '2 sdm minyak zaitun',
+      '1 sdm cuka balsamic atau perasan jeruk nipis',
+      '1 sdt madu',
+      'Sedikit garam dan lada hitam'
     ],
     instructions: [
-      'Didihkan air dengan sedikit garam, rebus buncis selama 2-3 menit sampai hijau cerah tapi masih renyah. Tiriskan ke air es, lalu keringkan.',
-      'Cuci bersih selada dan arugula, tiriskan sampai kering.',
-      'Jika menggunakan smoked beef tebal, panggang sebentar di teflon tanpa minyak selama 1-2 menit.',
-      'Campur minyak zaitun, cuka apel, garam, dan lada hitam dalam botol kecil, kocok hingga emulsi rata.',
-      'Tata selada dan arugula di piring, sebar buncis dan tata lembaran prosciutto meliuk-liuk.',
-      'Siram dressing merata sebelum disajikan dan hias potongan jeruk nipis.'
+      'Buang bagian bawah yang keras, lalu rebus 2-3 menit sampai hijau cerah tapi masih renyah. Pindahkan ke air es agar warnanya tetap segar, tiriskan.',
+      'Rebus kacang polong 1-2 menit, lalu tiriskan dan dinginkan.',
+      'Belah stroberi jadi dua atau empat, potong asparagus sepanjang 5-6 cm (atau biarkan utuh agar tampil seperti di foto), dan iris jeruk nipis tipis-tipis.',
+      'Kocok minyak zaitun, cuka balsamic, madu, garam, dan lada sampai tercampur rata.',
+      'Alasi piring dengan daun salad, lalu tata asparagus, stroberi, dan kacang polong secara acak.',
+      'Sobek-sobek prosciutto dan letakkan di beberapa titik, remukkan keju di atasnya, lalu taruh irisan jeruk nipis di tengah.',
+      'Siram dressing sesaat sebelum disajikan supaya daun tidak layu.'
     ]
   },
   {
@@ -218,22 +221,27 @@ export const RECIPES_DATA = [
     costPerServing: 'Rp 14.000',
     description: 'Salad mediterania segar ramah pencernaan dan tinggi antioksidan alami.',
     ingredients: [
-      '1 buah mentimun jepang, potong dadu tebal',
-      '2 buah tomat merah besar, potong baji',
-      '½ buah bawang bombay merah, iris tipis melingkar',
-      '½ buah paprika hijau, potong kotak',
-      '60 g keju feta, potong dadu atau balok besar',
-      '8-10 butir buah zaitun hitam (kalamata)',
-      '2 sdm minyak zaitun extra virgin',
-      '½ sdt oregano kering',
-      'Garam dan lada secukupnya'
+      '100 g keju feta, potong dadu',
+      '1 buah mentimun sedang, potong dadu',
+      '6 buah tomat ceri merah/kuning, belah dua',
+      '8 buah zaitun hijau dan hitam (kalamata)',
+      '1 genggam selada keriting',
+      '1 genggam radicchio atau selada merah',
+      '1 batang endive atau romaine, sobek kasar',
+      '¼ bawang merah, iris tipis (opsional)',
+      '3 sdm minyak zaitun extra virgin',
+      '1 sdm cuka anggur merah atau perasan lemon',
+      '1 sdt oregano kering',
+      'Sedikit garam dan lada hitam'
     ],
     instructions: [
-      'Potong mentimun, tomat, dan paprika ukuran seragam agar mudah disantap.',
-      'Rendam irisan bawang merah di air dingin selama 5 menit untuk mengurangi rasa pedas tajam.',
-      'Campurkan mentimun, tomat, paprika, dan zaitun dalam mangkuk.',
-      'Letakkan potongan keju feta di atasnya.',
-      'Siram dengan minyak zaitun murni, taburi oregano kering, garam, dan lada hitam.'
+      'Cuci semua daun salad, lalu tiriskan sampai benar-benar kering agar dressing menempel.',
+      'Potong mentimun dan feta berbentuk dadu, belah tomat, dan sobek daun salad dengan tangan.',
+      'Kocok minyak zaitun, cuka, oregano, garam, dan lada sampai tercampur rata.',
+      'Letakkan selada keriting di dasar dan sisi mangkuk.',
+      'Susun isi. Tata radicchio, endive, mentimun, tomat, dan zaitun di atasnya.',
+      'Letakkan feta di bagian atas, jangan diaduk terlalu keras supaya tidak hancur.',
+      'Siram dressing sesaat sebelum disajikan, lalu taburi sedikit oregano.'
     ]
   },
   {
@@ -250,20 +258,23 @@ export const RECIPES_DATA = [
     costPerServing: 'Rp 25.000',
     description: 'Dada ayam bakar juicy dengan brokoli tumis gurih dan nasi hangat.',
     ingredients: [
-      '200 g dada ayam fillet tanpa kulit',
-      '150 g brokoli, potong kuntum',
-      '1 porsi nasi putih atau merah hangat (±150 g)',
-      '1 siung bawang putih, cincang halus',
+      '2 potong dada ayam fillet (±300 g)',
       '1 sdm minyak zaitun',
-      '1 sdt kecap asin rendah natrium',
-      'Garam dan lada hitam'
+      '1 sdt madu',
+      '1 sdt kecap asin',
+      '2 siung bawang putih, parut',
+      '½ sdt paprika bubuk',
+      '½ sdt cabai flakes',
+      '1 buah brokoli sedang (±250 g), potong kuntum',
+      '1 sdm minyak zaitun',
+      '2 porsi nasi putih hangat (±300 g)'
     ],
     instructions: [
-      'Lumuri dada ayam dengan minyak zaitun, kecap asin, lada, dan sedikit garam. Diamkan 15 menit.',
-      'Panggang ayam di wajan grill selama 5-6 menit tiap sisi hingga matang sempurna dan juicy.',
-      'Diamkan ayam 5 menit, lalu iris serong setebal ±1 cm.',
-      'Rebus brokoli sebentar 1-2 menit, tiriskan, lalu tumis dengan minyak zaitun dan bawang putih.',
-      'Tata nasi di satu sisi, brokoli di sisi lain, dan irisan ayam lezat di bagian depan.'
+      'Belah tipis dada ayam agar matangnya merata. Campur minyak zaitun, madu, kecap asin, bawang putih, paprika, garam, dan lada, lalu lumuri ayam. Diamkan 15-30 menit.',
+      'Panaskan wajan grill atau teflon dengan api sedang. Masak ayam 5-6 menit per sisi sampai matang dan kecokelatan. Pastikan bagian dalam tidak berwarna merah muda.',
+      'Diamkan ayam 5 menit, lalu iris serong setebal ±1 cm agar tetap juicy.',
+      'Rebus brokoli sebentar 1-2 menit lalu tiriskan. Tumis dengan minyak zaitun dan bawang putih selama 3-4 menit sampai ada sedikit bagian yang gosong. Beri garam dan lada.',
+      'Letakkan nasi di satu sisi, brokoli di sisi lain, dan ayam iris di bagian bawah.'
     ]
   },
   {
@@ -285,15 +296,18 @@ export const RECIPES_DATA = [
       '2 lembar roti gandum (whole grain)',
       '80 g snow peas (kacang polong gula)',
       '1 batang daun bawang, iris tipis',
-      '1 sdt minyak zaitun & perasan lemon',
-      '1 sdt cuka putih untuk poaching'
+      '1 sdt minyak zaitun',
+      '1 sdt perasan lemon',
+      'Cuka putih'
     ],
     instructions: [
-      'Didihkan air kecil dalam panci, beri cuka putih. Buat pusaran halus lalu masukkan telur 3-4 menit sampai putih set dan kuning lembut.',
-      'Tumis snow peas 2-3 menit hingga hijau cerah dan renyah.',
-      'Panggang roti gandum hingga renyah keemasan.',
-      'Iris alpukat tipis, beri lemon, garam, dan lada.',
-      'Susun roti, alpukat, snow peas, dan poached egg di atasnya. Taburi daun bawang dan cabai flakes.'
+      'Didihkan air dalam panci kecil, lalu kecilkan api sampai hanya muncul gelembung halus. Tambahkan cuka putih.',
+      'Pecahkan telur ke mangkuk kecil. Buat pusaran lembut di air, lalu masukkan telur perlahan. Masak 3-4 menit sampai putihnya set tapi kuning masih lembut. Angkat dengan sendok berlubang dan tiriskan di tisu.',
+      'Panaskan minyak zaitun, tumis snow peas 2-3 menit dengan api besar sampai hijau cerah tapi masih renyah. Beri garam dan lada.',
+      'Panggang roti gandum sampai kecokelatan dan renyah.',
+      'Iris alpukat tipis, lalu beri perasan lemon, garam, dan lada agar tidak cepat menghitam.',
+      'Letakkan roti di sisi atas, alpukat di kiri, snow peas di kanan, dan telur poached di tengah.',
+      'Taburi daun bawang, lada hitam, dan cabai flakes. Saat dimakan, tusuk kuning telur agar lelehannya membasahi roti dan alpukat.'
     ]
   },
   {
@@ -311,19 +325,22 @@ export const RECIPES_DATA = [
     description: 'Tumisan daging asap lembut kaya paprika, kale, dan telur mata sapi setengah matang.',
     ingredients: [
       '2 butir telur ayam',
-      '100 g daging asap atau corned beef, potong kotak',
-      '3 buah paprika mini, iris',
+      '100 g daging asap, corned beef, atau smoked beef, potong kotak kecil',
+      '3 buah paprika mini (atau 1 paprika merah dan 1 paprika oranye ukuran kecil), iris',
       '½ buah bawang bombay, iris tipis',
-      '1 genggam kale atau bayam segar',
+      '1 genggam kale atau bayam, cincang halus',
       '1 siung bawang putih, cincang',
-      '1 sdm minyak zaitun'
+      '1 sdm minyak zaitun atau mentega',
+      'Parsley cincang, lada dan garam'
     ],
     instructions: [
-      'Tumis daging asap 3-4 menit sampai harum dan pinggiran agak garing.',
-      'Masukkan bawang bombay dan bawang putih selama 2 menit, lalu paprika selama 3 menit.',
-      'Tambahkan kale, aduk 1 menit hingga layu.',
-      'Masak telur mata sapi di wajan terpisah dengan kuning lembut.',
-      'Sajikan hash di piring dan letakkan telur di atasnya dengan taburan parsley.'
+      'Potong daging asap kotak kecil, iris paprika dan bawang bombay, lalu cincang kale dan bawang putih.',
+      'Panaskan separuh minyak di wajan dengan api sedang. Tumis daging asap 3-4 menit sampai pinggirannya sedikit garing, lalu angkat sebagian jika terlalu berminyak.',
+      'Dalam wajan yang sama, masukkan bawang bombay dan bawang putih. Masak 2 menit sampai harum, lalu tambahkan paprika dan masak 3-4 menit sampai layu tapi masih sedikit renyah.',
+      'Kembalikan daging ke wajan, tambahkan paprika bubuk, garam, dan lada. Masukkan kale dan aduk 1 menit sampai layu.',
+      'Tata hash di piring dengan sedikit celah di bagian tengah untuk telur.',
+      'Di wajan terpisah, panaskan sisa minyak dengan api kecil. Pecahkan telur, masak 2-3 menit sampai putihnya set tapi kuningnya masih lembut. Tutup wajan sebentar agar bagian atas putih telur ikut matang.',
+      'Letakkan telur di atas hash, taburi parsley dan lada hitam.'
     ]
   },
   {
@@ -338,21 +355,27 @@ export const RECIPES_DATA = [
     costCategory: 'sedang',
     costTier: 'Sedang',
     costPerServing: 'Rp 24.000',
-    description: 'Tumis warna-warni dada ayam, kubis brussel, wortel, dan kentang baby lembut.',
+    description: 'Tumis warna-warni dada ayam fillet dengan kubis brussel, kentang baby, dan aneka sayuran segar.',
     ingredients: [
-      '250 g dada ayam fillet, potong dadu 2 cm',
-      '100 g kubis brussel belah dua & 100 g brokoli',
-      '80 g buncis & 1 buah wortel iris serong',
-      '4 buah kentang baby, rebus lalu potong',
-      '2 siung bawang putih, 1½ sdm minyak zaitun',
-      '1 sdt kecap asin, oregano, garam, dan lada'
+      '250 g dada ayam fillet, potong dadu ±2 cm',
+      '100 g kubis brussel, belah dua',
+      '100 g brokoli, potong kuntum kecil',
+      '80 g buncis, potong 4-5 cm',
+      '1 buah wortel, iris tebal serong',
+      '4 buah kentang baby, rebus lalu iris tebal',
+      '2 siung bawang putih, cincang',
+      '1½ sdm minyak zaitun',
+      '1 sdt kecap asin',
+      '½ sdt oregano atau mixed herbs',
+      'Garam dan lada hitam'
     ],
     instructions: [
-      'Lumuri ayam dengan minyak zaitun, kecap asin, rempah, dan diamkan 15 menit.',
-      'Rebus sebentar sayuran 2 menit lalu tiriskan ke air es.',
-      'Tumis ayam 5-6 menit hingga matang kecokelatan, angkat.',
-      'Tumis bawang putih, masukkan kubis brussel dan kentang hingga karamelisasi.',
-      'Masukkan sisa sayuran dan campurkan ayam kembali. Aduk rata hingga matang harum.'
+      'Lumuri ayam dengan 1 sdt minyak zaitun, kecap asin, herba, paprika bubuk, garam, dan lada. Diamkan 15 menit.',
+      'Rebus kubis brussel, wortel, brokoli, dan buncis selama 2-3 menit, lalu pindahkan ke air es dan tiriskan. Rebus kentang baby sampai empuk (±12 menit), lalu iris.',
+      'Panaskan separuh minyak di wajan dengan api sedang-besar. Masak ayam 5-6 menit sampai kecokelatan dan matang. Angkat dan sisihkan.',
+      'Di wajan yang sama, tumis bawang putih sebentar sampai harum. Masukkan kubis brussel (sisi potong menghadap bawah) dan kentang, masak 3 menit sampai sedikit kecokelatan.',
+      'Masukkan wortel, buncis, dan brokoli, tumis 2-3 menit. Kembalikan ayam ke wajan.',
+      'Aduk rata, cicipi, lalu tambahkan garam, lada, atau perasan lemon bila perlu.'
     ]
   },
   {
@@ -369,19 +392,29 @@ export const RECIPES_DATA = [
     costPerServing: 'Rp 13.000',
     description: 'Sarapan manis bernutrisi tinggi dengan aneka buah berry segar dan madu murni.',
     ingredients: [
-      '4 lembar roti tawar tebal gandum',
-      '2 butir telur ayam & 100 ml susu cair rendah lemak',
-      '1 sdt ekstrak vanila & ½ sdt kayu manis bubuk',
-      '1 sdm madu murni & 1 sdm mentega',
-      'Stroberi, blueberry, blackberry, kiwi, nanas',
-      'Madu alami untuk siraman'
+      '4 lembar roti tawar tebal (lebih enak yang agak kering atau sehari sebelumnya)',
+      '2 butir telur ayam',
+      '100 ml susu cair',
+      '1 sdt ekstrak vanila',
+      '½ sdt kayu manis bubuk',
+      '1 sdm gula pasir atau madu',
+      '1 sdm mentega untuk memanggang',
+      '4 buah stroberi, potong',
+      '2 sdm blueberry',
+      '2 sdm blackberry',
+      '1 buah kiwi, iris',
+      'Beberapa potong nanas atau mangga',
+      'Madu atau sirup maple',
+      'Gula halus untuk taburan'
     ],
     instructions: [
-      'Kocok telur, susu, vanila, kayu manis, dan madu dalam piring datar.',
-      'Celupkan roti 15-20 detik per sisi hingga meresap merata.',
-      'Panggang di wajan anti lengket dengan sedikit mentega 2-3 menit tiap sisi sampai keemasan.',
-      'Tata French toast di piring dan susun buah-buahan segar di sekitarnya.',
-      'Beri tetesan madu murni sebelum dinikmati.'
+      'Kocok telur, susu, vanila, kayu manis, dan gula sampai tercampur rata. Tuang ke piring lebar agar mudah merendam roti.',
+      'Celupkan tiap lembar roti selama 15-20 detik per sisi sampai meresap, tapi jangan sampai terlalu basah dan hancur.',
+      'Lelehkan mentega di wajan anti lengket dengan api sedang-kecil.',
+      'Masak roti 2-3 menit per sisi sampai kecokelatan keemasan. Jangan gunakan api besar agar bagian dalam matang dan luar tidak gosong.',
+      'Cuci dan potong semua buah.',
+      'Tumpuk atau tata French toast, lalu letakkan blueberry di atasnya. Sandingkan blackberry, stroberi, kiwi, dan nanas di sekelilingnya.',
+      'Siram madu atau sirup maple, lalu taburi gula halus bila suka.'
     ]
   }
 ];
@@ -715,20 +748,41 @@ export const getStoredRecipes = () => {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        // Merge with RECIPES_DATA to ensure all 8 recipes from dataset are always present
-        const existingIds = new Set(parsed.map(p => p.id));
-        const merged = [...parsed];
-        let hasNew = false;
+        // Always sync the 8 master recipes with latest authoritative docx data from RECIPES_DATA
+        const defaultMap = new Map(RECIPES_DATA.map(r => [r.id, r]));
+        const updated = parsed.map(p => {
+          if (defaultMap.has(p.id)) {
+            const def = defaultMap.get(p.id);
+            return {
+              ...p,
+              name: def.name,
+              firstName: def.firstName,
+              lastName: def.lastName,
+              image: def.image,
+              ingredients: def.ingredients,
+              instructions: def.instructions,
+              description: def.description,
+              calories: def.calories,
+              ageGroup: def.ageGroup,
+              activityGroup: def.activityGroup,
+              costCategory: def.costCategory,
+              costTier: def.costTier,
+              costPerServing: def.costPerServing,
+            };
+          }
+          return p;
+        });
+
+        // Add any missing default recipes
+        const existingIds = new Set(updated.map(p => p.id));
         for (const def of RECIPES_DATA) {
           if (!existingIds.has(def.id)) {
-            merged.push(def);
-            hasNew = true;
+            updated.push(def);
           }
         }
-        if (hasNew) {
-          localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(merged));
-        }
-        return merged;
+
+        localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(updated));
+        return updated;
       }
     }
   } catch (e) {
@@ -824,11 +878,20 @@ export const fetchRecipes = async () => {
         ingredients: r.ingredientsText ? r.ingredientsText.split('\n').filter(Boolean) : [],
         instructions: r.instructionsText ? r.instructionsText.split('\n').filter(Boolean) : [],
       }));
-      // Merge with default RECIPES_DATA so all 8 master recipes are always preserved
-      const existingIds = new Set(mapped.map(m => m.id));
-      const merged = [...mapped];
+      // Merge with default RECIPES_DATA so all 8 master recipes always use authoritative docx data
+      const defaultMap = new Map(RECIPES_DATA.map(r => [r.id, r]));
+      const merged = mapped.map(r => {
+        if (defaultMap.has(r.id)) {
+          const def = defaultMap.get(r.id);
+          return {
+            ...r,
+            ...def
+          };
+        }
+        return r;
+      });
       for (const def of RECIPES_DATA) {
-        if (!existingIds.has(def.id)) {
+        if (!merged.some(m => m.id === def.id)) {
           merged.push(def);
         }
       }

@@ -15,16 +15,18 @@ import {
   Calendar,
   Zap,
   Coffee,
-  CheckCircle2
+  CheckCircle2,
+  Trophy,
+  Target
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
   const [currentSlide, setCurrentSlide] = useState(1);
-  const totalSlides = 9;
+  const totalSlides = 10;
 
   // 1. Usia, 2. Jenis Kelamin, 3. Tinggi, 4. Berat, 5. Kalkulasi Real-Time,
-  // 6. Tingkat Aktivitas, 7. Waktu Luang, 8. Indoor/Outdoor, 9. Selesai & Rangkuman
+  // 6. Tingkat Aktivitas, 7. Waktu Luang, 8. Indoor/Outdoor, 9. Target Tantangan, 10. Selesai & Rangkuman
   const [surveyData, setSurveyData] = useState({
     age: 26,
     gender: 'laki-laki', // 'laki-laki' | 'perempuan'
@@ -33,6 +35,9 @@ const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
     activityLevel: 'moderate', // 'sedentary' | 'light' | 'moderate' | 'very_active'
     freeTimePerDay: '15-30m', // '<15m' | '15-30m' | '30-60m' | '>60m'
     preferredLocation: 'indoor', // 'indoor' | 'outdoor'
+    challengeDay: 90, // 30 | 60 | 90 | custom
+    challengeChoice: '90', // '30' | '60' | '90' | 'custom'
+    customChallengeDays: '',
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -177,6 +182,46 @@ const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
     }
   ];
 
+  // Challenge options (30 hari / 60 hari / 90 hari / lainnya)
+  const challengeOptions = [
+    {
+      id: '30',
+      days: 30,
+      title: '30 Hari',
+      subtitle: 'Tantangan 1 Bulan',
+      badge: 'Kilat & Pemula',
+      desc: 'Membangun fondasi awal dan konsistensi kebiasaan sehat harian tanpa beban berlebih.',
+      icon: '🌱'
+    },
+    {
+      id: '60',
+      days: 60,
+      title: '60 Hari',
+      subtitle: 'Tantangan 2 Bulan',
+      badge: 'Konsistensi Menengah',
+      desc: 'Memperkuat ritme tubuh, pembentukan stamina optimal, dan stabilitas metabolisme tubuh.',
+      icon: '🔥'
+    },
+    {
+      id: '90',
+      days: 90,
+      title: '90 Hari',
+      subtitle: 'Tantangan 3 Bulan',
+      badge: 'Rekomendasi Utama ⭐',
+      desc: 'Transformasi gaya hidup sehat berkelanjutan sesuai acuan evaluasi standar WHO.',
+      icon: '🏆'
+    },
+    {
+      id: 'custom',
+      days: null,
+      title: 'Lainnya',
+      subtitle: 'Tentukan Sendiri',
+      badge: 'Kustom Bebas',
+      desc: 'Tentukan jumlah hari target tantangan sesuai komitmen atau tujuan pribadimu.',
+      icon: '🎯'
+    }
+  ];
+
   const slideTitles = [
     'Usia Pengguna',
     'Jenis Kelamin',
@@ -186,6 +231,7 @@ const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
     'Tingkat Aktivitas',
     'Waktu Luang Harian',
     'Preferensi Lokasi',
+    'Target Hari Tantangan',
     'Personalisasi Selesai'
   ];
 
@@ -918,9 +964,130 @@ const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
         )}
 
         {/* =========================================================
-            SLIDE 9: RANGKUMAN & KONFIRMASI AKHIR
+            SLIDE 9: TARGET TANTANGAN (30 / 60 / 90 / LAINNYA)
            ========================================================= */}
         {currentSlide === 9 && (
+          <div className="space-y-6 animate-fadeIn">
+            <div className="text-center max-w-lg mx-auto">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-lime-100 dark:bg-lime-950/60 text-lime-800 dark:text-lime-300 uppercase tracking-wider mb-2">
+                <Trophy className="w-3.5 h-3.5 text-lime-600" />
+                Target Komitmen Sehat
+              </span>
+              <h2 className="font-gliker text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                Berapa Lama Target Tantanganmu?
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2">
+                Pilih durasi tantangan kebiasaan harian yang ingin kamu capai. Target ini akan langsung tampil di dashboard.
+              </p>
+            </div>
+
+            {/* 4 Cards: 30 Hari, 60 Hari, 90 Hari, Lainnya */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {challengeOptions.map((opt) => {
+                const isSelected = surveyData.challengeChoice === opt.id;
+                return (
+                  <div
+                    key={opt.id}
+                    onClick={() => {
+                      if (opt.id === 'custom') {
+                        setSurveyData(p => ({
+                          ...p,
+                          challengeChoice: 'custom',
+                          challengeDay: p.customChallengeDays ? Number(p.customChallengeDays) : 90
+                        }));
+                      } else {
+                        setSurveyData(p => ({
+                          ...p,
+                          challengeChoice: opt.id,
+                          challengeDay: opt.days
+                        }));
+                      }
+                    }}
+                    className={`cursor-pointer rounded-3xl p-5 border-2 transition-all relative select-none flex flex-col justify-between ${
+                      isSelected
+                        ? 'border-lime-500 bg-lime-50/70 dark:bg-lime-950/40 shadow-lg shadow-lime-500/10 ring-2 ring-lime-500/20'
+                        : 'border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-800 hover:border-lime-400/60 hover:bg-slate-50/50'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-3xl">{opt.icon}</span>
+                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
+                          isSelected 
+                            ? 'bg-lime-500 text-slate-950' 
+                            : 'bg-slate-100 dark:bg-navy-700 text-slate-600 dark:text-slate-300'
+                        }`}>
+                          {opt.badge}
+                        </span>
+                      </div>
+                      <h3 className="font-gliker text-xl font-bold text-slate-900 dark:text-white">
+                        {opt.title}
+                      </h3>
+                      <p className="text-xs font-semibold text-lime-700 dark:text-lime-400 mt-0.5">
+                        {opt.subtitle}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                        {opt.desc}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-navy-700/60 flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        {opt.id === 'custom' ? (surveyData.customChallengeDays ? `${surveyData.customChallengeDays} Hari` : 'Kustom hari') : `${opt.days} Hari`}
+                      </span>
+                      {isSelected ? (
+                        <span className="w-5 h-5 rounded-full bg-lime-500 text-slate-950 flex items-center justify-center">
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        </span>
+                      ) : (
+                        <span className="w-5 h-5 rounded-full border border-slate-300 dark:border-navy-600" />
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* If 'custom' is selected, show numeric input */}
+            {surveyData.challengeChoice === 'custom' && (
+              <div className="p-4 rounded-3xl bg-slate-50 dark:bg-navy-800/80 border-2 border-lime-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    <Target className="w-4 h-4 text-lime-600 dark:text-lime-400" />
+                    <span>Tentukan Jumlah Hari Tantangan</span>
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Masukkan durasi tantangan yang ingin kamu jalani (minimal 7 hari, maksimal 365 hari).
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 self-end sm:self-auto">
+                  <input
+                    type="number"
+                    min="7"
+                    max="365"
+                    value={surveyData.customChallengeDays || ''}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setSurveyData(p => ({
+                        ...p,
+                        customChallengeDays: e.target.value,
+                        challengeDay: val > 0 ? val : 90
+                      }));
+                    }}
+                    placeholder="cth. 45"
+                    className="w-28 px-4 py-2.5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-navy-600 text-slate-900 dark:text-white font-bold text-center text-base focus:ring-2 focus:ring-lime-500 outline-none"
+                  />
+                  <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Hari</span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* =========================================================
+            SLIDE 10: RANGKUMAN & KONFIRMASI AKHIR
+           ========================================================= */}
+        {currentSlide === 10 && (
           <div className="space-y-6 animate-fadeIn">
             <div className="text-center max-w-lg mx-auto">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-lime-100 dark:bg-lime-950/60 text-lime-800 dark:text-lime-300 uppercase tracking-wider mb-2">
@@ -935,8 +1102,8 @@ const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
               </p>
             </div>
 
-            {/* 4 Summary Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {/* 5 Summary Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               
               {/* Target Air Minum */}
               <div className="p-4 rounded-3xl bg-slate-50 dark:bg-navy-800 border border-slate-200/70 dark:border-navy-700 text-center space-y-1">
@@ -986,6 +1153,18 @@ const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
                 <span className="text-[10px] text-slate-400 block">Durasi Sesi</span>
               </div>
 
+              {/* Target Hari Tantangan */}
+              <div className="p-4 rounded-3xl bg-slate-50 dark:bg-navy-800 border border-slate-200/70 dark:border-navy-700 text-center space-y-1 col-span-2 sm:col-span-1">
+                <Trophy className="w-5 h-5 text-amber-500 mx-auto mb-1" />
+                <span className="text-[10px] text-slate-400 block font-semibold">Hari Tantangan</span>
+                <span className="font-gliker text-xl font-black text-slate-900 dark:text-white block">
+                  {surveyData.challengeDay}
+                </span>
+                <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold block">
+                  Periode {surveyData.challengeDay} Hari
+                </span>
+              </div>
+
             </div>
 
             {/* Motivational Banner */}
@@ -994,7 +1173,7 @@ const OnboardingSurvey = ({ accountData, onComplete, onBackToAccount }) => {
                 <Heart className="w-5 h-5 fill-slate-950" />
               </div>
               <div className="text-xs">
-                <h4 className="font-bold text-white">Tantangan Konsistensi 90 Hari Dimulai!</h4>
+                <h4 className="font-bold text-white">Tantangan Konsistensi {surveyData.challengeDay} Hari Dimulai!</h4>
                 <p className="text-slate-300 text-[11px] mt-0.5">
                   Setiap presensi harian, jam tidur, dan video gerakan yang kamu tonton akan langsung dihitung ke grafik evaluasi mingguanmu.
                 </p>

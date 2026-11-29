@@ -1,36 +1,89 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { MOTIVATIONAL_QUOTES } from '../services/api';
+import { useAuth } from './AuthContext';
 
 const HealthDataContext = createContext();
 
 export const HealthDataProvider = ({ children }) => {
+  const { currentUser } = useAuth();
   const todayStr = new Date().toISOString().split('T')[0];
 
-  // 1. Attendance & 3-Month Period State
+  // 1. Attendance & Challenge Period State
   const [attendanceDate, setAttendanceDate] = useState(() => {
     return localStorage.getItem('sehatharian_last_absen_date') || '';
   });
   const [attendanceCount, setAttendanceCount] = useState(() => {
-    return Number(localStorage.getItem('sehatharian_absen_count') || 80);
+    return Number(localStorage.getItem('sehatharian_absen_count')) || 0;
   });
-  const [challengeDay, setChallengeDay] = useState(() => {
-    return Number(localStorage.getItem('sehatharian_challenge_day') || 90);
+  const [challengeDay, setChallengeDayState] = useState(() => {
+    return Number(localStorage.getItem('sehatharian_challenge_day')) || 90;
   });
+
+  const setChallengeDay = (val) => {
+    const num = Number(val) || 90;
+    setChallengeDayState(num);
+    localStorage.setItem('sehatharian_challenge_day', num.toString());
+  };
+
+  // Sync challengeDay with currentUser if present
+  useEffect(() => {
+    if (currentUser?.challengeDay) {
+      const num = Number(currentUser.challengeDay) || 90;
+      setChallengeDayState(num);
+      localStorage.setItem('sehatharian_challenge_day', num.toString());
+    }
+  }, [currentUser?.challengeDay]);
 
   const isCheckedInToday = attendanceDate === todayStr;
 
-  const handleCheckIn = () => {
-    if (isCheckedInToday) return false;
-    const newCount = attendanceCount + 1;
-    setAttendanceDate(todayStr);
-    setAttendanceCount(newCount);
-    localStorage.setItem('sehatharian_last_absen_date', todayStr);
-    localStorage.setItem('sehatharian_absen_count', newCount.toString());
-    return true;
-  };
+  // Attendance rate starts at 100% per user requirement
+  const [attendanceRate, setAttendanceRate] = useState(() => {
+    const saved = localStorage.getItem('sehatharian_attendance_rate');
+    return saved !== null ? Number(saved) : 100;
+  });
 
-  // Attendance rate (% over 90-day period)
-  const attendanceRate = Math.min(100, Math.round((attendanceCount / challengeDay) * 100)) || 89;
+  // Daily check-in records for weekly chart (starts at 0 and populates upon absen)
+  const [dailyAbsenRecords, setDailyAbsenRecords] = useState(() => {
+    try {
+      const saved = localStorage.getItem('sehatharian_daily_absen_records');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  // Check 24-hour absence penalty: if user hasn't checked in within 24 hours, decrease by 1%
+  useEffect(() => {
+    const lastEvalDate = localStorage.getItem('sehatharian_last_eval_date');
+    if (!lastEvalDate) {
+      localStorage.setItem('sehatharian_last_eval_date', todayStr);
+      return;
+    }
+
+    if (lastEvalDate !== todayStr) {
+      const d1 = new Date(lastEvalDate);
+      const d2 = new Date(todayStr);
+      const diffTime = d2.getTime() - d1.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 0) {
+        // If user already checked in on lastEvalDate, only intervening days were missed
+        let missedDays = diffDays;
+        if (attendanceDate === lastEvalDate) {
+          missedDays = diffDays - 1;
+        }
+
+        if (missedDays > 0) {
+          setAttendanceRate(prev => {
+            const newRate = Math.max(0, prev - missedDays * 1);
+            localStorage.setItem('sehatharian_attendance_rate', newRate.toString());
+            return newRate;
+          });
+        }
+        localStorage.setItem('sehatharian_last_eval_date', todayStr);
+      }
+    }
+  }, [todayStr, attendanceDate]);
 
   // Real-time population inactive data (SKI 2023 37.4%, WHO 31%)
   const [inactiveStats] = useState({
@@ -316,73 +369,199 @@ export const HealthDataProvider = ({ children }) => {
 
   // 3. Water Hydration State
   const [waterData, setWaterData] = useState(() => {
-    const saved = localStorage.getItem('sehatharian_water');
-    return saved ? JSON.parse(saved) : {
+    try {
+      const saved = localStorage.getItem('sehatharian_water');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.date === todayStr && parsed.isUserLogged) {
+          return {
+            targetMl: Number(parsed.targetMl) || 2000,
+            isTargetLocked: parsed.isTargetLocked ?? true,
+            cupSize: Number(parsed.cupSize) || 200,
+            consumedMl: Number(parsed.consumedMl) || 0,
+            date: todayStr,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            isUserLogged: true
+          };
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return {
       targetMl: 2000,
-      isTargetLocked: true, // locked once user clicks simpan
+      isTargetLocked: true,
       cupSize: 200,
-      consumedMl: 1200,
+      consumedMl: 0,
       date: todayStr,
-      logs: [
-        { time: '06:30', ml: 200, label: 'Setelah Bangun Tidur' },
-        { time: '09:00', ml: 200, label: 'Sela Aktivitas Pagi' },
-        { time: '11:30', ml: 200, label: 'Sebelum Makan Siang' },
-        { time: '13:30', ml: 200, label: 'Setelah Makan Siang' },
-        { time: '16:00', ml: 200, label: 'Sore Hari' },
-        { time: '18:30', ml: 200, label: 'Sebelum Makan Malam' },
-      ]
+      logs: [],
+      isUserLogged: false
     };
   });
+
+  // Daily 24-hour reset: if calendar date changes, reset consumed water to 0
+  useEffect(() => {
+    if (waterData.date !== todayStr) {
+      setWaterData(prev => ({
+        ...prev,
+        consumedMl: 0,
+        logs: [],
+        date: todayStr,
+        isUserLogged: false
+      }));
+    }
+  }, [todayStr, waterData.date]);
 
   useEffect(() => {
     localStorage.setItem('sehatharian_water', JSON.stringify(waterData));
   }, [waterData]);
 
   const saveWaterTarget = (newTarget, cupSize) => {
+    const target = Math.max(500, Math.min(6000, Number(newTarget) || 2000));
     setWaterData(prev => ({
       ...prev,
-      targetMl: newTarget,
+      targetMl: target,
       cupSize: cupSize || prev.cupSize,
       isTargetLocked: true,
     }));
   };
 
-  const logDrink = (amount) => {
-    const ml = amount || waterData.cupSize || 200;
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const unlockWaterTarget = () => {
     setWaterData(prev => ({
       ...prev,
-      consumedMl: prev.consumedMl + ml,
-      logs: [{ time: timeStr, ml, label: 'Minum Segelas Air' }, ...prev.logs],
+      isTargetLocked: false
     }));
   };
 
-  const waterPercentage = Math.round((waterData.consumedMl / waterData.targetMl) * 100);
+  const logDrink = (amount) => {
+    const ml = Number(amount) || waterData.cupSize || 200;
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 
-  const getWaterEvaluation = (pct) => {
-    if (pct < 50) {
-      return {
-        status: 'Perlu Ditingkatkan',
-        message: 'Asupan air belum mencapai 50% target harian. Minumlah segelas air sekarang untuk mencegah dehidrasi!',
-        badgeClass: 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300'
+    // Determine time of day: Pagi, Siang, Sore, Malam
+    let timeCategory = 'Pagi';
+    let contextualDesc = 'Pagi Hari';
+
+    if (hours >= 4 && hours < 9) {
+      timeCategory = 'Pagi';
+      contextualDesc = 'Setelah Bangun Tidur';
+    } else if (hours >= 9 && hours < 11) {
+      timeCategory = 'Pagi';
+      contextualDesc = 'Sela Aktivitas Pagi';
+    } else if (hours >= 11 && hours < 13) {
+      timeCategory = 'Siang';
+      contextualDesc = 'Sebelum Makan Siang';
+    } else if (hours >= 13 && hours < 15) {
+      timeCategory = 'Siang';
+      contextualDesc = 'Setelah Makan Siang';
+    } else if (hours >= 15 && hours < 18.5) {
+      timeCategory = 'Sore';
+      contextualDesc = 'Sela Aktivitas Sore';
+    } else if (hours >= 18.5 && hours < 21) {
+      timeCategory = 'Malam';
+      contextualDesc = 'Sebelum Makan Malam';
+    } else {
+      timeCategory = 'Malam';
+      contextualDesc = 'Sebelum Tidur Malam';
+    }
+
+    const newLog = {
+      id: 'water-log-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+      time: timeStr,
+      ml,
+      timeCategory,
+      contextualDesc,
+      label: `${contextualDesc} (${ml} ml)`,
+      timestamp: Date.now()
+    };
+
+    setWaterData(prev => {
+      const newConsumed = prev.consumedMl + ml;
+      const updated = {
+        ...prev,
+        consumedMl: newConsumed,
+        logs: [newLog, ...(prev.logs || [])],
+        date: todayStr,
+        isUserLogged: true
       };
-    } else if (pct < 100) {
+      localStorage.setItem('sehatharian_water', JSON.stringify(updated));
+      return updated;
+    });
+
+    return newLog;
+  };
+
+  const removeDrinkLog = (logId) => {
+    setWaterData(prev => {
+      const targetLog = (prev.logs || []).find(l => l.id === logId);
+      const reducedMl = targetLog ? targetLog.ml : 0;
+      const updatedLogs = (prev.logs || []).filter(l => l.id !== logId);
+      const updatedConsumed = Math.max(0, prev.consumedMl - reducedMl);
+      const updated = {
+        ...prev,
+        consumedMl: updatedConsumed,
+        logs: updatedLogs,
+        isUserLogged: updatedLogs.length > 0
+      };
+      localStorage.setItem('sehatharian_water', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const resetDailyWater = () => {
+    setWaterData(prev => {
+      const updated = {
+        ...prev,
+        consumedMl: 0,
+        logs: [],
+        date: todayStr,
+        isUserLogged: false
+      };
+      localStorage.setItem('sehatharian_water', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const waterPercentage = (waterData.targetMl && waterData.targetMl > 0)
+    ? Math.round((waterData.consumedMl / waterData.targetMl) * 100)
+    : 0;
+
+  const getWaterEvaluation = (consumed, target) => {
+    const pct = target > 0 ? Math.round((consumed / target) * 100) : 0;
+    if (consumed >= target && target > 0) {
       return {
-        status: 'Hampir Tercapai',
-        message: `Bagus! Hidrasi sudah mencapai ${pct}%. Tinggal sedikit lagi untuk menuntaskan target harimu. Semangat!`,
-        badgeClass: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300'
+        isAchieved: true,
+        status: 'TARGET TERCAPAI! 🎉',
+        badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold',
+        message: `Luar biasa! Target hidrasimu sebesar ${target.toLocaleString('id-ID')} ml telah terpenuhi dengan sangat baik hari ini. Disiplinmu menjaga kecukupan cairan tubuh sangat membantumu tetap fokus, bugar, dan berenergi sepanjang hari. Pertahankan kebiasaan hebat ini!`
+      };
+    } else if (pct >= 50) {
+      return {
+        isAchieved: false,
+        status: 'HAMPIR TERCAPAI',
+        badgeClass: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/60 dark:text-yellow-300 font-bold',
+        message: `Bagus! Hidrasi sudah mencapai ${pct}%. Tinggal ${(target - consumed).toLocaleString('id-ID')} ml lagi untuk menuntaskan target harimu. Semangat penuhi kebutuhan cairan tubuhmu!`
+      };
+    } else if (consumed > 0) {
+      return {
+        isAchieved: false,
+        status: 'PENGINGAT HIDRASI',
+        badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 font-bold',
+        message: `Asupan airmu baru ${consumed.toLocaleString('id-ID')} ml dari target ${target.toLocaleString('id-ID')} ml (${pct}%). Ingat untuk minum air lebih sering di sela aktivitasmu agar metabolisme tetap lancar dan terhindar dari rasa lelah atau dehidrasi!`
       };
     } else {
       return {
-        status: 'Target Tercapai!',
-        message: 'Luar biasa! Target hidrasi 100% terpenuhi hari ini. Tubuhmu terhidrasi dengan sangat optimal!',
-        badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+        isAchieved: false,
+        status: 'MULAI HIDRASI HARI INI',
+        badgeClass: 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 font-bold',
+        message: `Hari baru telah dimulai! Total hidrasi masih 0 ml. Awali harimu dengan minum segelas air (200 ml) untuk menjaga metabolisme tubuh dan menyegarkan pikiran.`
       };
     }
   };
 
-  const waterEvaluation = getWaterEvaluation(waterPercentage);
+  const waterEvaluation = getWaterEvaluation(waterData.consumedMl, waterData.targetMl);
 
   // 4. Workout State
   const [workoutStats, setWorkoutStats] = useState(() => {
@@ -405,6 +584,72 @@ export const HealthDataProvider = ({ children }) => {
       completedToday: true,
     }));
   };
+
+  const handleCheckIn = () => {
+    if (isCheckedInToday) return false;
+    const newCount = attendanceCount + 1;
+    setAttendanceDate(todayStr);
+    setAttendanceCount(newCount);
+    localStorage.setItem('sehatharian_last_absen_date', todayStr);
+    localStorage.setItem('sehatharian_absen_count', newCount.toString());
+    localStorage.setItem('sehatharian_last_eval_date', todayStr);
+
+    // If rate dropped due to absence, checking in restores 1% (capped at 100%)
+    setAttendanceRate(prev => {
+      const newRate = Math.min(100, prev + 1);
+      localStorage.setItem('sehatharian_attendance_rate', newRate.toString());
+      return newRate;
+    });
+
+    // Populate chart record for today's 24-hour cycle
+    const currentAir = Number(waterData?.consumedMl) > 0 ? Number(waterData.consumedMl) : Number(waterData?.targetMl || 2000);
+    const currentTidur = Number(totalSleepHours) > 0 ? Number(totalSleepHours) : 7.5;
+    const currentWorkout = Number(workoutStats?.todayMinutes) > 0 ? Number(workoutStats.todayMinutes) : (currentUser?.activityGroup === 'dalam_rumah' ? 30 : 45);
+
+    const todayRecord = {
+      date: todayStr,
+      air: currentAir,
+      tidur: currentTidur,
+      workout: currentWorkout,
+      timestamp: Date.now()
+    };
+
+    setDailyAbsenRecords(prev => {
+      const updated = { ...prev, [todayStr]: todayRecord };
+      localStorage.setItem('sehatharian_daily_absen_records', JSON.stringify(updated));
+      return updated;
+    });
+
+    return true;
+  };
+
+  // Keep today's absen record in sync with latest water, sleep, workout inputs if checked in
+  useEffect(() => {
+    if (isCheckedInToday) {
+      const currentAir = Number(waterData?.consumedMl) > 0 ? Number(waterData.consumedMl) : Number(waterData?.targetMl || 2000);
+      const currentTidur = Number(totalSleepHours) > 0 ? Number(totalSleepHours) : 7.5;
+      const currentWorkout = Number(workoutStats?.todayMinutes) > 0 ? Number(workoutStats.todayMinutes) : (currentUser?.activityGroup === 'dalam_rumah' ? 30 : 45);
+
+      setDailyAbsenRecords(prev => {
+        const existing = prev[todayStr];
+        if (!existing || existing.air !== currentAir || existing.tidur !== currentTidur || existing.workout !== currentWorkout) {
+          const updated = {
+            ...prev,
+            [todayStr]: {
+              date: todayStr,
+              air: currentAir,
+              tidur: currentTidur,
+              workout: currentWorkout,
+              timestamp: Date.now()
+            }
+          };
+          localStorage.setItem('sehatharian_daily_absen_records', JSON.stringify(updated));
+          return updated;
+        }
+        return prev;
+      });
+    }
+  }, [isCheckedInToday, todayStr, waterData?.consumedMl, waterData?.targetMl, totalSleepHours, workoutStats?.todayMinutes, currentUser?.activityGroup]);
 
   // 5. Nutrition, Recipe Favorites, Calorie Needs, & Meal Reminders State
   const [favoriteRecipes, setFavoriteRecipes] = useState(() => {
@@ -501,28 +746,45 @@ export const HealthDataProvider = ({ children }) => {
 
   const calorieCalculations = calculateDailyCalories(calorieProfile);
 
-  // 5. Weekly Evaluation Chart Data (Recharts format, synchronized with sleepHistory)
-  const recent7Logs = sleepHistory.slice(-7);
-  const weeklyChartData = recent7Logs.length === 7 ? recent7Logs.map((item, idx) => {
-    const airSamples = [2400, 2100, 1900, 2200, 2000, 2300, waterData.consumedMl];
-    const workoutSamples = [30, 45, 25, 30, 40, 35, workoutStats.todayMinutes];
-    return {
-      day: item.dayName,
-      date: item.date,
-      air: airSamples[idx] || 2000,
-      tidur: item.duration,
-      workout: workoutSamples[idx] || 30,
-    };
-  }) : [
-    { day: 'Minggu', air: 2400, tidur: 8.0, workout: 30 },
-    { day: 'Senin', air: 2100, tidur: 7.5, workout: 45 },
-    { day: 'Selasa', air: 1900, tidur: 6.5, workout: 25 },
-    { day: 'Rabu', air: 2200, tidur: 7.0, workout: 30 },
-    { day: 'Kamis', air: 2000, tidur: 8.0, workout: 40 },
-    { day: 'Jum\'at', air: waterData.consumedMl, tidur: totalSleepHours, workout: workoutStats.todayMinutes },
-    { day: 'Sabtu', air: 0, tidur: 0, workout: 0 },
-  ];
+  // 5. Weekly Evaluation Chart Data
+  // Starts from 0 for all days, only filled if the user has completed absen within each 24-hour window
+  const weeklyChartData = useMemo(() => {
+    const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const now = new Date();
+    const currentDayIdx = now.getDay(); // 0 is Sunday (Minggu)
+    const sundayDate = new Date(now);
+    sundayDate.setDate(now.getDate() - currentDayIdx);
 
+    return dayNames.map((name, i) => {
+      const d = new Date(sundayDate);
+      d.setDate(sundayDate.getDate() + i);
+      const dStr = d.toISOString().split('T')[0];
+
+      // Check if user checked in for this 24-hour date
+      const record = dailyAbsenRecords[dStr];
+
+      if (record) {
+        return {
+          day: name,
+          date: dStr,
+          air: record.air || 0,
+          tidur: record.tidur || 0,
+          workout: record.workout || 0,
+        };
+      }
+
+      // Default: ALL values start at 0!
+      return {
+        day: name,
+        date: dStr,
+        air: 0,
+        tidur: 0,
+        workout: 0,
+      };
+    });
+  }, [dailyAbsenRecords]);
+
+  const recent7Logs = (sleepHistory || []).slice(-7);
   const weeklySleepChartData = recent7Logs.map(item => ({
     day: item.dayName,
     date: item.date,
@@ -541,9 +803,13 @@ export const HealthDataProvider = ({ children }) => {
       attendanceDate,
       attendanceCount,
       challengeDay,
+      setChallengeDay,
       attendanceRate,
+      setAttendanceRate,
       isCheckedInToday,
       handleCheckIn,
+      dailyAbsenRecords,
+      setDailyAbsenRecords,
       inactiveStats,
       dailyQuote,
 
@@ -564,7 +830,10 @@ export const HealthDataProvider = ({ children }) => {
       // Water
       waterData,
       saveWaterTarget,
+      unlockWaterTarget,
       logDrink,
+      removeDrinkLog,
+      resetDailyWater,
       waterPercentage,
       waterEvaluation,
 

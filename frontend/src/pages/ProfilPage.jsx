@@ -27,21 +27,11 @@ const ProfilPage = () => {
   const [username, setUsername] = useState(currentUser?.username || 'Nadia Candra');
   const [birthDate, setBirthDate] = useState(currentUser?.birthDate || '1998-05-15');
   const [activityGroup, setActivityGroup] = useState(currentUser?.activityGroup || 'luar_rumah');
-  const [weight, setWeight] = useState(currentUser?.weight || 60);
-  const [height, setHeight] = useState(currentUser?.height || 168);
-  const [gender, setGender] = useState(currentUser?.gender || 'laki-laki');
-  const [activityLevel, setActivityLevel] = useState(currentUser?.activityLevel || 'moderate');
-  const [freeTimePerDay, setFreeTimePerDay] = useState(currentUser?.freeTimePerDay || '15-30m');
-  const [preferredLocation, setPreferredLocation] = useState(currentUser?.preferredLocation || (currentUser?.activityGroup === 'dalam_rumah' ? 'indoor' : 'outdoor'));
   const [avatarPreview, setAvatarPreview] = useState(currentUser?.avatar || '/assets/gambar1.jpg');
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-
-  // Live BMI helper
-  const bmiVal = (Number(weight) / Math.pow(Number(height) / 100, 2)).toFixed(1);
-  const recommendedWater = Math.round(Number(weight) * 35);
 
   // Handle avatar upload preview (max 2MB per docx)
   const handleAvatarChange = (e) => {
@@ -68,23 +58,18 @@ const ProfilPage = () => {
       return;
     }
 
-    const finalActivityGroup = preferredLocation === 'indoor' ? 'dalam_rumah' : 'luar_rumah';
+    const finalActivityGroup = activityGroup || 'luar_rumah';
 
     updateProfile({
       username: username.trim(),
       birthDate,
       activityGroup: finalActivityGroup,
-      weight: Number(weight),
-      height: Number(height),
-      gender,
-      activityLevel,
-      freeTimePerDay,
-      preferredLocation,
+      preferredLocation: finalActivityGroup === 'dalam_rumah' ? 'indoor' : 'outdoor',
       avatar: avatarPreview,
       theme,
     });
 
-    setMessage('Profil & data penyesuaian berhasil diperbarui!');
+    setMessage('Profil berhasil diperbarui!');
     addNotification({
       type: 'profile',
       title: 'Profil Diperbarui',
@@ -264,144 +249,6 @@ const ProfilPage = () => {
               </select>
             </div>
 
-          </div>
-
-          {/* ================= Bagian Penyesuaian Aplikasi & Profil Fisik ================= */}
-          <div className="pt-6 border-t border-slate-100 dark:border-navy-800 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className="font-gliker text-lg font-bold text-slate-900 dark:text-white">
-                  Data Fisik & Penyesuaian Aplikasi
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Parameter yang Anda isi saat onboarding pendaftaran akun. Dapat diubah kapan saja.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/onboarding')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold text-lime-800 dark:text-lime-300 bg-lime-100 dark:bg-lime-950/60 hover:bg-lime-200 transition-colors self-start sm:self-auto"
-              >
-                <span>Buka Slide Survei Ulang</span>
-                <span>&rarr;</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              
-              {/* Jenis Kelamin */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Jenis Kelamin
-                </label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-navy-800 border-none text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-lime-500 outline-none"
-                >
-                  <option value="laki-laki">👨 Laki-laki</option>
-                  <option value="perempuan">👩 Perempuan</option>
-                </select>
-              </div>
-
-              {/* Berat Badan */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Berat Badan (kg)
-                </label>
-                <input
-                  type="number"
-                  min="30"
-                  max="180"
-                  value={weight}
-                  onChange={(e) => setWeight(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-navy-800 border-none text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-lime-500 outline-none"
-                />
-              </div>
-
-              {/* Tinggi Badan */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Tinggi Badan (cm)
-                </label>
-                <input
-                  type="number"
-                  min="100"
-                  max="220"
-                  value={height}
-                  onChange={(e) => setHeight(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-navy-800 border-none text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-lime-500 outline-none"
-                />
-              </div>
-
-              {/* Tingkat Aktivitas */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Tingkat Aktivitas Harian
-                </label>
-                <select
-                  value={activityLevel}
-                  onChange={(e) => setActivityLevel(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-navy-800 border-none text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-lime-500 outline-none"
-                >
-                  <option value="sedentary">🛋️ Sedentari (Minim Gerak)</option>
-                  <option value="light">🚶 Ringan (1–2x seminggu)</option>
-                  <option value="moderate">🏃 Sedang (3–5x seminggu)</option>
-                  <option value="very_active">⚡ Sangat Aktif (Setiap Hari)</option>
-                </select>
-              </div>
-
-              {/* Waktu Luang per Hari */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Waktu Luang Latihan / Hari
-                </label>
-                <select
-                  value={freeTimePerDay}
-                  onChange={(e) => setFreeTimePerDay(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-navy-800 border-none text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-lime-500 outline-none"
-                >
-                  <option value="<15m">⏱️ &lt; 15 Menit</option>
-                  <option value="15-30m">⏳ 15 – 30 Menit</option>
-                  <option value="30-60m">🎯 30 – 60 Menit</option>
-                  <option value=">60m">🌟 &gt; 60 Menit</option>
-                </select>
-              </div>
-
-              {/* Preferensi Indoor / Outdoor */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Preferensi Lokasi Latihan
-                </label>
-                <select
-                  value={preferredLocation}
-                  onChange={(e) => setPreferredLocation(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-navy-800 border-none text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-lime-500 outline-none"
-                >
-                  <option value="indoor">🏠 Indoor (Di Dalam Rumah)</option>
-                  <option value="outdoor">🌳 Outdoor (Di Luar Rumah)</option>
-                </select>
-              </div>
-
-            </div>
-
-            {/* Live Indicator Card */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-navy-800/60 border border-slate-200/80 dark:border-navy-700 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-800 dark:text-white">Indeks BMI:</span>
-                <span className="font-gliker text-sm font-black text-lime-600 dark:text-lime-400">{bmiVal}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-800 dark:text-white">Target Air Terukur:</span>
-                <span className="font-gliker text-sm font-black text-blue-600 dark:text-blue-400">{recommendedWater.toLocaleString('id-ID')} ml/hari</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-800 dark:text-white">Fokus Kategori:</span>
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  {preferredLocation === 'indoor' ? 'Didalam Rumah' : 'Diluar Rumah'} ({currentUser?.ageGroup === 'lansia' ? 'Khusus Lansia' : 'Dewasa'})
-                </span>
-              </div>
-            </div>
           </div>
 
           {/* Theme Preference Option */}

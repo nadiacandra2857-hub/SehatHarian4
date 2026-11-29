@@ -134,59 +134,59 @@ const DashboardPage = () => {
       {/* 2. User Status & Attendance Card matching Reference */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
-        {/* Left Lime Container: Name, Quote & 3 Metrics */}
-        <div className="lg:col-span-9 bg-[#bbf7d0] dark:bg-[#16382b] text-slate-900 dark:text-emerald-100 rounded-[32px] p-6 sm:p-8 flex flex-col justify-between shadow-sm border border-emerald-200/80 dark:border-emerald-800">
+        {/* Left Mint Container: Name, Badge, Quote & 3 Metrics */}
+        <div className="lg:col-span-9 bg-[#aff4c6] dark:bg-[#16382b] text-slate-950 dark:text-emerald-100 rounded-[36px] p-7 sm:p-9 flex flex-col justify-between shadow-sm">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-              <h2 className="font-gliker text-3xl sm:text-4xl font-bold text-slate-950 dark:text-white">
-                {currentUser?.username || 'Nadia Candra'}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="font-gliker text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
+                {currentUser?.username || 'Shino Moroboshi'}
               </h2>
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-300/60 dark:bg-emerald-900/60 text-slate-900 dark:text-emerald-200 uppercase tracking-wider w-fit">
-                {currentUser?.ageGroup === 'lansia' ? 'Kategori Lansia' : 'Kategori Dewasa'} &bull; {currentUser?.activityGroup === 'luar_rumah' ? 'Luar Rumah' : 'Dalam Rumah'}
+              <span className="text-xs font-bold px-4 py-1.5 rounded-full bg-[#95eab6] dark:bg-emerald-900/60 text-slate-950 dark:text-emerald-200 uppercase tracking-wider w-fit">
+                {currentUser?.ageGroup === 'lansia' ? 'KATEGORI LANSIA' : 'KATEGORI DEWASA'} • {currentUser?.activityGroup === 'dalam_rumah' ? 'DALAM RUMAH' : 'LUAR RUMAH'}
               </span>
             </div>
             
-            {/* Daily Motivational Quote beneath username per docx */}
-            <p className="text-xs sm:text-sm text-slate-700 dark:text-emerald-200/90 mt-2 italic flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-              <span>"{dailyQuote}"</span>
+            {/* Daily Motivational Quote beneath username matching reference */}
+            <p className="text-xs sm:text-sm text-slate-800 dark:text-emerald-200 mt-3 italic flex items-center gap-2 font-medium">
+              <Sparkles className="w-4 h-4 text-emerald-800 dark:text-emerald-400 shrink-0" />
+              <span>"{dailyQuote || 'Kesehatan adalah investasi terbaik untuk masa depanmu, mulailah dari sekarang.'}"</span>
             </p>
           </div>
 
           {/* 3 Metrics: Presensi, Hari Tantangan, Masyarakat Kurang Aktif */}
-          <div className="grid grid-cols-3 gap-4 pt-6 border-t border-emerald-300/60 dark:border-emerald-800/80 mt-6 text-center sm:text-left">
+          <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[#8ae5ab] dark:border-emerald-800/80 mt-6 text-left">
             <div>
-              <div className="font-gliker text-3xl sm:text-4xl font-black text-slate-950 dark:text-white">
+              <div className="font-gliker text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 dark:text-white leading-none">
                 {attendanceRate}%
               </div>
-              <p className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-emerald-300">
+              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-emerald-200 mt-2">
                 Rata-Rata Presensi
               </p>
-              <span className="text-[10px] text-slate-500 dark:text-emerald-400/80 block">
+              <span className="text-[11px] sm:text-xs text-slate-600 dark:text-emerald-400 font-medium mt-0.5 block">
                 Reset tiap 3 bln
               </span>
             </div>
 
             <div>
-              <div className="font-gliker text-3xl sm:text-4xl font-black text-slate-950 dark:text-white">
+              <div className="font-gliker text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 dark:text-white leading-none">
                 {challengeDay}
               </div>
-              <p className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-emerald-300">
+              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-emerald-200 mt-2">
                 Hari Tantangan
               </p>
-              <span className="text-[10px] text-slate-500 dark:text-emerald-400/80 block">
-                Periode 90 hari
+              <span className="text-[11px] sm:text-xs text-slate-600 dark:text-emerald-400 font-medium mt-0.5 block">
+                Periode {challengeDay} hari
               </span>
             </div>
 
             <div>
-              <div className="font-gliker text-3xl sm:text-4xl font-black text-slate-950 dark:text-white">
+              <div className="font-gliker text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 dark:text-white leading-none">
                 {inactiveStats.percentage}
               </div>
-              <p className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-emerald-300">
+              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-emerald-200 mt-2">
                 {inactiveStats.label}
               </p>
-              <span className="text-[10px] text-slate-500 dark:text-emerald-400/80 block truncate" title={inactiveStats.source}>
+              <span className="text-[11px] sm:text-xs text-slate-600 dark:text-emerald-400 font-medium mt-0.5 block truncate" title={inactiveStats.source}>
                 {inactiveStats.source}
               </span>
             </div>
@@ -194,12 +194,12 @@ const DashboardPage = () => {
         </div>
 
         {/* Right Dark Navy Container: Attendance Button */}
-        <div className="lg:col-span-3 bg-gradient-to-br from-[#101e33] to-[#152a46] text-white rounded-[32px] p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-xl border border-white/10">
-          <div className="w-full">
-            <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-slate-300 text-xs font-mono mb-3">
+        <div className="lg:col-span-3 bg-[#131d2e] dark:bg-[#0f1927] text-white rounded-[36px] p-6 sm:p-8 flex flex-col justify-between items-center text-center shadow-xl">
+          <div className="w-full flex flex-col items-center">
+            <span className="inline-block px-4 py-1 rounded-full bg-[#1e2a3c] text-slate-300 text-xs font-medium font-sans mb-3">
               {todayFormatted}
             </span>
-            <h3 className="font-bold text-lg text-white">Presensi Harian</h3>
+            <h3 className="font-bold text-xl text-white mt-1">Presensi Harian</h3>
             <p className="text-xs text-slate-300 mt-1">
               {isCheckedInToday ? 'Presensi hari ini telah tercatat.' : 'Catat kehadiranmu hari ini.'}
             </p>
@@ -209,15 +209,15 @@ const DashboardPage = () => {
             <button
               onClick={onAbsenClick}
               disabled={isCheckedInToday}
-              className={`w-full py-4 rounded-full font-bold text-sm tracking-wide transition-all shadow-lg flex items-center justify-center gap-2 ${
+              className={`w-full py-3.5 px-6 rounded-full font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 ${
                 isCheckedInToday
-                  ? 'bg-white/20 text-slate-300 cursor-not-allowed shadow-none'
-                  : 'bg-lime-500 hover:bg-lime-400 text-slate-950 shadow-lime-500/30 transform hover:-translate-y-0.5 active:scale-95'
+                  ? 'bg-[#384659] text-slate-200 cursor-default shadow-none'
+                  : 'bg-lime-500 hover:bg-lime-400 text-slate-950 shadow-lg shadow-lime-500/25 transform hover:-translate-y-0.5 active:scale-95'
               }`}
             >
               {isCheckedInToday ? (
                 <>
-                  <Check className="w-4 h-4 text-lime-400" />
+                  <Check className="w-4 h-4 text-lime-400 stroke-[3]" />
                   <span>Sudah Absen</span>
                 </>
               ) : (
@@ -230,7 +230,7 @@ const DashboardPage = () => {
       </div>
 
       {/* 3. Section "Rata-rata Setiap Hari" (4 Cards + Detailed Description) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white dark:bg-navy-900 rounded-[36px] p-6 sm:p-10 shadow-sm border border-slate-200/70 dark:border-navy-800">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white dark:bg-navy-900 rounded-[36px] p-6 sm:p-10 shadow-sm border border-slate-200/70 dark:border-navy-800">
         
         {/* Left 4 Cards (2x2 Grid using Rata1, Rata2, Rata3, Rata4 assets) */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
@@ -238,7 +238,7 @@ const DashboardPage = () => {
           {/* Card 1: Jadwal Tidur (Asset: Rata1.png) */}
           <div 
             onClick={() => navigate('/jadwal-tidur')}
-            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#12243e] flex flex-col justify-between border border-white/5"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] aspect-[1.58/1] min-h-[185px] sm:min-h-[200px] shadow-md hover:shadow-xl hover:scale-[1.02] transition-all bg-[#182740] flex select-none"
           >
             {/* Background Illustration Asset */}
             <img 
@@ -246,17 +246,18 @@ const DashboardPage = () => {
               alt="Jadwal Tidur" 
               className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
             />
-            {/* Content Container (Right Side) */}
-            <div className="relative z-10 h-full flex flex-col justify-between pl-[40%] sm:pl-[44%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-white/95 drop-shadow-sm">Jadwal Tidur</p>
-                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-1 leading-none tracking-tight drop-shadow-md">
+            {/* Content Container (Right Side - Center Aligned matching Reference) */}
+            <div className="relative z-10 w-[54%] sm:w-[52%] ml-auto h-full flex flex-col justify-between items-center text-center py-4 sm:py-5 px-1 sm:px-2 select-none">
+              <div className="flex flex-col items-center">
+                <p className="text-xs sm:text-sm font-bold text-white tracking-wide">Jadwal Tidur</p>
+                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-0.5 sm:mt-1 leading-none tracking-tight">
                   80%
                 </div>
-                <p className="text-[11px] sm:text-xs font-medium text-slate-200 mt-1.5 drop-shadow-sm">Bangun Tepat Waktu</p>
+                <p className="text-[11px] sm:text-xs font-medium text-white mt-1 sm:mt-1.5">Bangun Tepat Waktu</p>
               </div>
-              <p className="text-[10px] sm:text-xs font-semibold text-[#a3e635] mt-3 drop-shadow-sm">
-                Acuan: tidur ≥ 5 jam (ideal 7-9 jam)
+              <p className="text-[10px] sm:text-[11px] font-semibold text-[#bef264] leading-tight text-center">
+                Acuan: tidur ≥ 5 jam <br />
+                (ideal 7-9 jam)
               </p>
             </div>
           </div>
@@ -264,7 +265,7 @@ const DashboardPage = () => {
           {/* Card 2: Menu Sehat (Asset: Rata2.png) */}
           <div 
             onClick={() => navigate('/resep-sehat')}
-            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#1cb356] flex flex-col justify-between border border-white/5"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] aspect-[1.58/1] min-h-[185px] sm:min-h-[200px] shadow-md hover:shadow-xl hover:scale-[1.02] transition-all bg-[#1cb356] flex select-none"
           >
             {/* Background Illustration Asset */}
             <img 
@@ -272,17 +273,18 @@ const DashboardPage = () => {
               alt="Menu Sehat" 
               className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
             />
-            {/* Content Container (Right Side) */}
-            <div className="relative z-10 h-full flex flex-col justify-between pl-[42%] sm:pl-[46%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-white/95 drop-shadow-sm">Menu Sehat</p>
-                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-1 leading-none tracking-tight drop-shadow-md">
+            {/* Content Container (Right Side - Center Aligned matching Reference) */}
+            <div className="relative z-10 w-[54%] sm:w-[52%] ml-auto h-full flex flex-col justify-between items-center text-center py-4 sm:py-5 px-1 sm:px-2 select-none">
+              <div className="flex flex-col items-center">
+                <p className="text-xs sm:text-sm font-bold text-white tracking-wide">Menu Sehat</p>
+                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-0.5 sm:mt-1 leading-none tracking-tight">
                   1226
                 </div>
-                <p className="text-[11px] sm:text-xs font-medium text-white/90 mt-1.5 drop-shadow-sm">KKAL Dalam Sehari</p>
+                <p className="text-[11px] sm:text-xs font-medium text-white mt-1 sm:mt-1.5">KKAL Dalam Sehari</p>
               </div>
-              <p className="text-[10px] sm:text-xs font-semibold text-emerald-100 mt-3 drop-shadow-sm">
-                Acuan: ~2.000 kkal / hari
+              <p className="text-[10px] sm:text-[11px] font-medium text-white/95 leading-tight text-center">
+                Acuan: 2.000 kkal / <br />
+                hari
               </p>
             </div>
           </div>
@@ -290,7 +292,7 @@ const DashboardPage = () => {
           {/* Card 3: Kadar Air (Asset: Rata3.png) */}
           <div 
             onClick={() => navigate('/target-minum')}
-            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#0284c7] flex flex-col justify-between border border-white/5"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] aspect-[1.58/1] min-h-[185px] sm:min-h-[200px] shadow-md hover:shadow-xl hover:scale-[1.02] transition-all bg-[#2a7ec7] flex select-none"
           >
             {/* Background Illustration Asset */}
             <img 
@@ -298,17 +300,17 @@ const DashboardPage = () => {
               alt="Kadar Air" 
               className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
             />
-            {/* Content Container (Right Side) */}
-            <div className="relative z-10 h-full flex flex-col justify-between pl-[40%] sm:pl-[44%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-white/95 drop-shadow-sm">Kadar Air</p>
-                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-white mt-1 leading-none tracking-tight drop-shadow-md flex items-baseline gap-1.5">
-                  <span>{waterData?.consumedMl || 1200}</span>
-                  <span className="text-xl sm:text-2xl font-extrabold tracking-normal">ML</span>
+            {/* Content Container (Right Side - Center Aligned matching Reference) */}
+            <div className="relative z-10 w-[54%] sm:w-[52%] ml-auto h-full flex flex-col justify-between items-center text-center py-4 sm:py-5 px-1 sm:px-2 select-none">
+              <div className="flex flex-col items-center">
+                <p className="text-xs sm:text-sm font-bold text-white tracking-wide">Kadar Air</p>
+                <div className="font-gliker text-2xl sm:text-3xl lg:text-[38px] font-black text-white mt-0.5 sm:mt-1 leading-none tracking-tight flex items-baseline justify-center gap-1">
+                  <span>{waterData?.consumedMl ?? 0}</span>
+                  <span className="text-lg sm:text-xl lg:text-2xl font-black">ML</span>
                 </div>
-                <p className="text-[11px] sm:text-xs font-medium text-sky-100 mt-1.5 drop-shadow-sm">Dalam Sehari</p>
+                <p className="text-[11px] sm:text-xs font-medium text-white mt-1 sm:mt-1.5">Dalam Sehari</p>
               </div>
-              <p className="text-[10px] sm:text-xs font-semibold text-sky-100 mt-3 drop-shadow-sm">
+              <p className="text-[10px] sm:text-[11px] font-medium text-white/95 leading-tight text-center">
                 Targetmu: {waterData?.targetMl || 2000} ML
               </p>
             </div>
@@ -317,7 +319,7 @@ const DashboardPage = () => {
           {/* Card 4: Workout (Asset: Rata4.png) */}
           <div 
             onClick={() => navigate('/workout')}
-            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[190px] sm:min-h-[210px] shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all bg-[#7ea3e8] flex flex-col justify-between border border-white/5"
+            className="cursor-pointer group relative overflow-hidden rounded-[28px] sm:rounded-[32px] aspect-[1.58/1] min-h-[185px] sm:min-h-[200px] shadow-md hover:shadow-xl hover:scale-[1.02] transition-all bg-[#7ea3e8] flex select-none"
           >
             {/* Background Illustration Asset */}
             <img 
@@ -325,30 +327,31 @@ const DashboardPage = () => {
               alt="Workout" 
               className="absolute inset-0 w-full h-full object-cover object-left group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
             />
-            {/* Content Container (Right Side) */}
-            <div className="relative z-10 h-full flex flex-col justify-between pl-[46%] sm:pl-[50%] pr-4 sm:pr-6 py-5 sm:py-6 select-none">
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-slate-900 drop-shadow-xs">Workout</p>
-                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-slate-950 mt-1 leading-none tracking-tight">
+            {/* Content Container (Right Side - Center Aligned matching Reference) */}
+            <div className="relative z-10 w-[54%] sm:w-[52%] ml-auto h-full flex flex-col justify-between items-center text-center py-4 sm:py-5 px-1 sm:px-2 select-none">
+              <div className="flex flex-col items-center">
+                <p className="text-xs sm:text-sm font-bold text-slate-900 tracking-wide">Workout</p>
+                <div className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black text-slate-950 mt-0.5 sm:mt-1 leading-none tracking-tight">
                   {workoutStats?.weeklySessions || 5}X
                 </div>
-                <p className="text-[11px] sm:text-xs font-semibold text-slate-800 mt-1.5">Dalam Seminggu</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-slate-800 mt-1 sm:mt-1.5">Dalam Seminggu</p>
               </div>
-              <p className="text-[10px] sm:text-xs font-bold text-slate-900 mt-3">
-                Acuan WHO: ≥150 mnt/mgg (~5 sesi)
+              <p className="text-[10px] sm:text-[11px] font-bold text-slate-900 leading-tight text-center">
+                Acuan WHO: ≥150 <br />
+                mnt/mgg (~5 sesi)
               </p>
             </div>
           </div>
 
         </div>
 
-        {/* Right Description Text matching docx specifications */}
-        <div className="lg:col-span-5 space-y-4">
-          <h2 className="font-gliker text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
+        {/* Right Description Text matching reference screenshot */}
+        <div className="lg:col-span-5 space-y-4 sm:space-y-5">
+          <h2 className="font-gliker text-3xl sm:text-4xl lg:text-[44px] font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
             Rata-rata <br />
-            <span className="text-lime-500">Setiap Hari</span>
+            <span className="text-[#7cc52b]">Setiap Hari</span>
           </h2>
-          <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-normal">
             Kebiasaan kecil yang dilakukan setiap hari membentuk tubuh yang lebih sehat. Tidur yang cukup menjaga energi dan konsentrasi, menu bergizi memenuhi kebutuhan kalori harian, air putih yang cukup menjaga tubuh tetap terhidrasi, dan workout rutin membuat tubuh lebih bugar. Mulailah langkah sehatmu dengan kebiasaan baik setiap hari, lalu pantau perkembanganmu pada setiap kartu.
           </p>
         </div>
@@ -488,7 +491,7 @@ const DashboardPage = () => {
               <BarChart data={weeklyChartData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.08)" />
                 <XAxis dataKey="day" stroke="#94a3b8" tick={{ fontSize: 12 }} />
-                <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} />
+                <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} domain={[0, 2400]} ticks={[0, 600, 1200, 1800, 2400]} />
                 <Tooltip 
                   contentStyle={{ 
                     backgroundColor: '#0b1626', 
@@ -497,6 +500,7 @@ const DashboardPage = () => {
                     color: '#fff',
                     fontSize: '12px'
                   }} 
+                  cursor={{ fill: 'rgba(255, 255, 255, 0.1)' }}
                 />
                 <Legend 
                   verticalAlign="top" 
